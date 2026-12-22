@@ -9,7 +9,7 @@ const size_t RING_SIZE = 1024; // ~0.5 s of slack if loop() stalls (e.g. WiFi se
 IntervalTimer sample_timer;
 volatile uint16_t ring[RING_SIZE];
 volatile size_t ring_head = 0; // written only by the ISR
-size_t ring_tail = 0;          // read only by loop()
+size_t ring_tail = 0; // read only by loop()
 
 RealtimeFeatureExtractor extractor(WINDOW, WINDOW - STEP, VREF, BITS, WAMP_THRESH);
 

@@ -8,7 +8,7 @@
 // matches scipy.stats.median_abs_deviation(scale='normal'), which pred_realtime.py uses
 const float MAD_NORMAL_SCALE = 1.482602218505602f;
 
-// numpy/pandas style median, averages the middle two for an even count
+// numpy/pandas style median averages the middle two for an even count
 static float median_of(std::vector<float> v) {
     size_t n = v.size();
     auto mid = v.begin() + n / 2;

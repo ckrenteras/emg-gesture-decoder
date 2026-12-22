@@ -33,7 +33,7 @@ float std_dev(std::vector<float> v, size_t v_size) {
     for (size_t i = 0; i < v_size; i++) {
         var += std::pow(v[i] - mean, 2);
     }
-    var /= (v_size - 1); // ddof=1, same as pandas rolling().std()
+    var /= (v_size - 1);
     return std::pow(var, 0.5);
 }
 
@@ -94,8 +94,8 @@ float zc(std::vector<float> v, size_t v_size, float prev_sample) {
 
 std::vector<float> power_spectrum(const std::vector<float>& v, size_t v_size,
     const std::vector<float>& cos_table, const std::vector<float>& sin_table) {
-    // direct DFT, |np.fft.rfft(v)|^2. 400 isn't a power of 2 and zero padding to 512
-    // would shift the bins away from what the model was trained on
+    // not using fft here becase arm_rfft only accepts vectors lengths that
+    // are powers of 2, zero padding would shift bins so just doing it directly
     std::vector<float> power(v_size / 2 + 1);
     for (size_t k = 0; k < power.size(); k++) {
         float re = 0.0f;
@@ -178,17 +178,23 @@ RealtimeFeatureExtractor::RealtimeFeatureExtractor(size_t window_sz, size_t over
     vref = ref_v;
     bits = num_bits;
     thresh = wamp_threshold;
-    // doubled so any window is one contiguous read: buffer[write_head .. write_head + history_len)
+    // doubled so any window is one continuous read (no index wrapping on reads)
     buffer.resize(history_len * 2, 0.0f);
     features.resize(NUM_FEATURES, 0.0f);
-
+    
+    // DFT below, as fft is only compatible with window sizes that are powers of 2
+    // f_n = f_s / 2 = 1kHz
+    // delta f = f_s / window_size = 5Hz (2k/400)
+    // thus we need [0, 201] frequency bins k
     freqs.resize(window_size / 2 + 1, 0.0f);
     for (size_t i = 0; i < freqs.size(); i++) {
-        freqs[i] = i * SAMPLE_RATE / window_size; // np.fft.rfftfreq
+        freqs[i] = i * SAMPLE_RATE / window_size;
     }
-    cos_table.resize(window_size);
+    cos_table.resize(window_size); // avoid re-computing sin and cos vals for DFT at each call
     sin_table.resize(window_size);
     for (size_t i = 0; i < window_size; i++) {
+        // There are window_size achieveable cos/sin values
+        // this is cuz DFT uses sums of terms cos(2pi * k*n/N) where k is index of selected freq
         double angle = 2.0 * M_PI * i / window_size;
         cos_table[i] = std::cos(angle);
         sin_table[i] = std::sin(angle);
@@ -204,25 +210,38 @@ bool RealtimeFeatureExtractor::push_sample(float adc) {
     buffer[write_head] = sample;
     buffer[history_len + write_head] = sample;
 
-    write_head = (write_head + 1) % history_len;
-    total_samples_seen++;
+    write_head = (write_head + 1) % history_len; // write head is always within first half of buffer
+    num_new_samples++;
 
     // pandas rolling(window, step) evaluates at rows 0, step, 2*step..., so the first full
-    // window ends at row `window` (samples 1..400), not row window - 1. Match that alignment
-    if (total_samples_seen >= history_len && (total_samples_seen - history_len) % step_size == 0) {
+    // window ends at row "window" (samples 1 to 400), not at row window - 1. Match that alignment here
+    // Check if we have the full 401 samples to pull from
+    if (!pushed_first_window && (num_new_samples >= history_len)) {
+        pushed_first_window = true;
+        num_new_samples = 0;
         extract_window();
         return true;
     }
-    return false;
+    else if (num_new_samples >= step_size && pushed_first_window) {
+        num_new_samples = 0;
+        extract_window();
+        return true;
+    }
+    else {
+        return false;
+    }
 }
 
 void RealtimeFeatureExtractor::reset_windows() {
-    total_samples_seen = 0;
+    num_new_samples = 0;
     has_new_features = false;
+    pushed_first_window = false;
 }
 
 const std::vector<float>& RealtimeFeatureExtractor::get_features() const { return features; }
+
 bool RealtimeFeatureExtractor::features_ready() const {return has_new_features; }
+
 void RealtimeFeatureExtractor::clear_features_ready() {
     has_new_features = false;
 }

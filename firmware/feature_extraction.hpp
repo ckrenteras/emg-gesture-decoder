@@ -53,7 +53,8 @@ private:
     float bits;
     float thresh;
     std::vector<float> features;
-    size_t total_samples_seen = 0;
+    size_t num_new_samples = 0;
+    bool pushed_first_window = false;
     std::vector<float> freqs;
     std::vector<float> cos_table;
     std::vector<float> sin_table;
