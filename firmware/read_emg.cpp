@@ -1,8 +1,9 @@
-#include "read_serial.hpp"
+#include "read_emg.hpp"
 #include <Arduino.h>
 #include <vector>
 
-const int EMG_PIN = A0; // pin 14 on the Teensy 4.1
+const int CH_ONE = A0; // pin 14 on the Teensy 4.1
+const int CH_TWO = A1;
 const uint32_t SAMPLE_PERIOD_US = static_cast<uint32_t>(1000000 / SAMPLE_RATE); // 500 us at 2 kHz
 const size_t RING_SIZE = 1024; // ~0.5 s of slack if loop() stalls (e.g. WiFi send)
 
@@ -14,16 +15,12 @@ size_t ring_tail = 0; // read only by loop()
 RealtimeFeatureExtractor extractor(WINDOW, WINDOW - STEP, VREF, BITS, WAMP_THRESH);
 
 void sample_isr() {
-    ring[ring_head] = analogRead(EMG_PIN);
+    ring[ring_head] = analogRead(CH_ONE);
     ring_head = (ring_head + 1) % RING_SIZE;
 }
 
-void init_serial() {
-    Serial.begin(115200);
-    analogReadResolution(static_cast<unsigned int>(BITS)); // 10-bit, same as training data
-}
-
 void start_sampling() {
+    analogReadResolution(static_cast<unsigned int>(BITS)); // 10-bit same as training data
     sample_timer.begin(sample_isr, SAMPLE_PERIOD_US);
 }
 

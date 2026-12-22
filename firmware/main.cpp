@@ -13,10 +13,10 @@
 #include <WiFiUdp.h>
 #include "secrets.h"
 
-#define SPIWIFI_SS    10
-#define SPIWIFI_ACK    9   // BUSY
-#define ESP32_RESETN   8
-#define ESP32_GPIO0   -1   // not connected
+#define SPIWIFI_SS 10
+#define SPIWIFI_ACK 9   // BUSY
+#define ESP32_RESETN 8
+#define ESP32_GPIO0 -1   // not connected
 
 WiFiUDP udp;
 const IPAddress DEST_IP(255, 255, 255, 255);
@@ -90,7 +90,7 @@ size_t rest_column = 0;
 std::vector<int> active_class_ids;
 size_t active_idx = 0;
 
-std::vector<std::vector<float>> rest_feature_samples(NUM_FEATURES);   // [feature][sample]
+std::vector<std::vector<float>> rest_feature_samples(NUM_FEATURES); // [feature][sample]
 std::vector<std::vector<float>> gesture_feature_samples(NUM_FEATURES); 
 
 // pred_realtime.py averages LDA scores over the last NUM_WINDOWS_FOR_VOTE windows (~1 s).

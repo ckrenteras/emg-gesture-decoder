@@ -16,6 +16,6 @@ struct lda_model {
 
 int predict(const VectorXd& x, const lda_model& model);
 
-// Fills model from the baked-in parameters in model_params.h plus the live-calibrated
+// Fills model from the parameters in model_params.h plus the live-calibrated
 // centroids (one column per class, in MODEL_CLASS_IDS order)
 void load_lda_model(lda_model& model, const MatrixXd& centroids);
