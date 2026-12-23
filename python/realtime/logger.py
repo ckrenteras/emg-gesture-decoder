@@ -12,7 +12,12 @@ SUBJECT = 1
 TRIAL = 24
 
 ARM = 'left'
-OUTPUT_PATH = os.path.join('..', '..', 'data', 'my_data', 'subject_one', 'individual_files', f'{GESTURE}_subject_{SUBJECT}_{ARM}_trial_{TRIAL:02d}c.csv')
+# 'c' = single channel recordings, 'd' = two channel (adc1, adc2)
+FILE_SUFFIX = 'd'
+OUTPUT_PATH = os.path.join('..', '..', 'data', 'my_data', 'subject_one', 'individual_files', f'{GESTURE}_subject_{SUBJECT}_{ARM}_trial_{TRIAL:02d}{FILE_SUFFIX}.csv')
+
+if os.path.exists(OUTPUT_PATH):
+    raise FileExistsError(f'{OUTPUT_PATH} already exists. Change TRIAL or delete the file first')
 
 os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
 
@@ -24,6 +29,7 @@ with open(OUTPUT_PATH, mode='w', newline='') as file:
     print(f"Writing data to file {OUTPUT_PATH}. Press ctrl+c to stop program")
 
     try:
+        num_cols = None  # set from the Teensy's header line
 
         while True:
             line = ser.readline().decode('utf-8', errors='ignore').strip()
@@ -33,11 +39,17 @@ with open(OUTPUT_PATH, mode='w', newline='') as file:
 
             data = line.split(',')
             if data[0] =='sample':
+                num_cols = len(data)
                 writer.writerow(data + ['gesture', 'class', 'subject', 'trial'])
                 print(data + ['gesture', 'class', 'subject', 'trial'])
                 continue
 
-            if len(data) != 3:
+            if num_cols is None:
+                # the header is only printed once, at Teensy startup
+                print("No header seen yet, reset the Teensy so it re-sends it. Skipping row")
+                continue
+
+            if len(data) != num_cols:
                 print(f"Malformed data. Skipping: {line}")
                 continue 
 

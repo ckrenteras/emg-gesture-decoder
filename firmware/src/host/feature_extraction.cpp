@@ -4,6 +4,7 @@
 #include <vector>
 #include <cmath>
 #include <numeric>
+#include <algorithm>
 
 
 float adc_to_volts(float adc, float vref, float bits) {
@@ -180,7 +181,7 @@ RealtimeFeatureExtractor::RealtimeFeatureExtractor(size_t window_sz, size_t over
     thresh = wamp_threshold;
     // doubled so any window is one continuous read (no index wrapping on reads)
     buffer.resize(history_len * 2, 0.0f);
-    features.resize(NUM_FEATURES, 0.0f);
+    features.resize(FEATURES_PER_CHANNEL, 0.0f);
     
     // DFT below, as fft is only compatible with window sizes that are powers of 2
     // f_n = f_s / 2 = 1kHz
@@ -278,4 +279,48 @@ void RealtimeFeatureExtractor::process_features(const std::vector<float>& window
     features = {window_rms, window_wfl, window_mav, window_max_av, window_min_av,
     window_std, window_zc, window_mean_freq, window_median_freq, window_ssc};
     has_new_features = true;
+}
+
+
+// ======== multi channel ========
+
+MultiChannelExtractor::MultiChannelExtractor() : combined(NUM_FEATURES, 0.0f) {
+    channels.reserve(NUM_CHANNELS);
+    for (int c = 0; c < NUM_CHANNELS; c++) {
+        channels.emplace_back(WINDOW, WINDOW - STEP, VREF, BITS, WAMP_THRESH);
+    }
+}
+
+bool MultiChannelExtractor::push_sample(const uint16_t* adc) {
+    // every channel gets the same number of samples, so they all finish a window
+    // on the same call
+    bool done = false;
+    for (int c = 0; c < NUM_CHANNELS; c++) {
+        done = channels[c].push_sample(adc[c]);
+    }
+    if (!done) {
+        return false;
+    }
+    for (int c = 0; c < NUM_CHANNELS; c++) {
+        const std::vector<float>& f = channels[c].get_features();
+        std::copy(f.begin(), f.end(), combined.begin() + c * FEATURES_PER_CHANNEL);
+        channels[c].clear_features_ready();
+    }
+    ready = true;
+    return true;
+}
+
+const std::vector<float>& MultiChannelExtractor::get_features() const { return combined; }
+
+bool MultiChannelExtractor::features_ready() const { return ready; }
+
+void MultiChannelExtractor::clear_features_ready() {
+    ready = false;
+}
+
+void MultiChannelExtractor::reset_windows() {
+    for (auto& ch : channels) {
+        ch.reset_windows();
+    }
+    ready = false;
 }

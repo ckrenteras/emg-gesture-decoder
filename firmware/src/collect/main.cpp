@@ -4,7 +4,8 @@ unsigned long START_TIME;
 unsigned long last_print_time = 0;
 const unsigned long SAMPLE_INTERVAL_MICROS = 500; // 2 kHz
 unsigned long sample_no = 0;
-const int EMG_INPUT_PIN = A0;
+const int CH1_PIN = A0;
+const int CH2_PIN = A1;
 
 void setup()
 {
@@ -16,7 +17,7 @@ void setup()
   START_TIME = micros();
   last_print_time = START_TIME;
 
-  Serial.println("sample,time_ms,adc");
+  Serial.println("sample,time_ms,adc1,adc2");
 }
 
 void loop()
@@ -26,14 +27,17 @@ void loop()
   if (current_time - last_print_time >= SAMPLE_INTERVAL_MICROS) {
     last_print_time += SAMPLE_INTERVAL_MICROS;
 
-    int sensor_value = analogRead(EMG_INPUT_PIN);
+    int adc1 = analogRead(CH1_PIN);
+    int adc2 = analogRead(CH2_PIN);
     unsigned long elapsed_ms = (current_time - START_TIME) / 1000;
 
     Serial.print(sample_no);
     Serial.print(",");
     Serial.print(elapsed_ms);
     Serial.print(",");
-    Serial.println(sensor_value);
+    Serial.print(adc1);
+    Serial.print(",");
+    Serial.println(adc2);
 
     sample_no++;
   }

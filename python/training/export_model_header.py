@@ -10,7 +10,7 @@ import os
 
 import numpy as np
 
-MODEL_VERSION = "v4"
+MODEL_VERSION = "v5"
 MODEL_DIR = os.path.join("..", "..", "models", MODEL_VERSION)
 HEADER_PATH = os.path.join("..", "..", "firmware", "src", "host", "model_params.h")
 

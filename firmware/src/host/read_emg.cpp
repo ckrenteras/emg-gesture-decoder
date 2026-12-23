@@ -2,20 +2,21 @@
 #include <Arduino.h>
 #include <vector>
 
-const int CH_ONE = A0; // pin 14 on the Teensy 4.1
-const int CH_TWO = A1;
+const int PINS[NUM_CHANNELS] = {A0, A1}; // pins 14 and 15 on the Teensy 4.1
 const uint32_t SAMPLE_PERIOD_US = static_cast<uint32_t>(1000000 / SAMPLE_RATE); // 500 us at 2 kHz
 const size_t RING_SIZE = 1024; // ~0.5 s of slack if loop() stalls (e.g. WiFi send)
 
 IntervalTimer sample_timer;
-volatile uint16_t ring[RING_SIZE];
+volatile uint16_t ring[RING_SIZE][NUM_CHANNELS]; // one row per sample time, one column per channel
 volatile size_t ring_head = 0; // written only by the ISR
 size_t ring_tail = 0; // read only by loop()
 
-RealtimeFeatureExtractor extractor(WINDOW, WINDOW - STEP, VREF, BITS, WAMP_THRESH);
+MultiChannelExtractor extractor;
 
 void sample_isr() {
-    ring[ring_head] = analogRead(CH_ONE);
+    for (int c = 0; c < NUM_CHANNELS; c++) {
+        ring[ring_head][c] = analogRead(PINS[c]);
+    }
     ring_head = (ring_head + 1) % RING_SIZE;
 }
 
@@ -34,7 +35,10 @@ void flush_samples() {
 void read_available_samples() {
     size_t head = ring_head;
     while (ring_tail != head) {
-        float sample = ring[ring_tail];
+        uint16_t sample[NUM_CHANNELS];
+        for (int c = 0; c < NUM_CHANNELS; c++) {
+            sample[c] = ring[ring_tail][c];
+        }
         ring_tail = (ring_tail + 1) % RING_SIZE;
         if (extractor.push_sample(sample)) {
             return;

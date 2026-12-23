@@ -2,18 +2,15 @@ import pandas as pd
 import os
 import matplotlib.pyplot as plt
 import numpy as np
-from sklearn.linear_model import LogisticRegression
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
-from sklearn.ensemble import RandomForestClassifier
 from scipy.signal import butter, sosfilt
 from scipy.stats import median_abs_deviation
 import sklearn.metrics as metrics
-import pickle
 import json
 
-DATA_PATH = csv_path = os.path.join("..", "..", "data", 'my_data', 'subject_one', "combined_subject_one.csv")
+DATA_PATH = csv_path = os.path.join("..", "..", "data", 'my_data', 'subject_one', "combined_subject_one_2ch.csv")
 RESULTS_PATH = os.path.join('..', 'results', 'my_data')
-MODEL_PATH = os.path.join("..", "..", "models", "v4")
+MODEL_PATH = os.path.join("..", "..", "models", "v5")
 
 # ======= pre processing consts =====
 LOW_PASS_FREQ = 500
@@ -25,16 +22,18 @@ WAMP_THRESHOLD = 0.003
 
 
 # ====== dataset consts =======
-# note, sessions [1-23] were 1 session, 24-33 a second session
-# significant variation from session to session
 TRIALS = range(1, 33)
 CLASSES = [0, 1, 3, 6] # rest, open_hand, pinch, chaka, easy to distinguish
 BITS = 10
 VREF = 3.7
 
 #=======  model constants =======
-FEATURE_COLS = ["RMS", "waveform_len", "MAV", "max_abs", "min_abs", "std", 'zero_crossings',
-                'mean_freq', 'median_freq', 'ssc']
+RAW_COLS = ['adc1', 'adc2']
+CHANNELS = ['ch1', 'ch2']
+
+BASE_FEATURES = ["RMS", "waveform_len", "MAV", "max_abs", "min_abs", "std",
+                 "zero_crossings", "mean_freq", "median_freq", "ssc"]
+FEATURE_COLS = [f"{ch}_{f}" for ch in CHANNELS for f in BASE_FEATURES]
 CALIBRATION_Z_CLIP = 32
 CLASS_MAPPING = {
     0: "rest",
@@ -44,7 +43,7 @@ CLASS_MAPPING = {
 }
 
 # ====== training consts ===========
-TEST_TRIALS = [32, 30, 19, 18, 20, 23, 29] # 26% of data
+TEST_TRIALS = [32, 30, 19, 18, 20, 23, 29] 
 RECAL_CALIBRATION_WINDOWS = 20 #2.1s
 
 #======== pre processing ============
@@ -56,94 +55,87 @@ def butterworth_filter(data, order=3, cutoff=HIGH_PASS_FREQ, fs=SAMPLE_RATE, fil
     filtered_data = sosfilt(sos, data)
     return filtered_data
     
-def filter_emg(df, cutoff=HIGH_PASS_FREQ, fs=SAMPLE_RATE, butter_order=3, filter_type='highpass'):
-    df['emg_filtered'] = df.groupby('trial')['emg'].transform(
-        lambda s: butterworth_filter(s.to_numpy(), order=butter_order, cutoff=cutoff, fs=fs, filter_type=filter_type)
-    )
-    pre_processed_df = pd.DataFrame()
-    pre_processed_df['sample'] = df['sample']
-    pre_processed_df['time_ms'] = df['time_ms']
-    pre_processed_df['emg'] = df['emg_filtered']
-    pre_processed_df['gesture'] = df['gesture']
-    pre_processed_df['class'] = df['class']
-    pre_processed_df['subject'] = df['subject']
-    pre_processed_df['trial'] = df['trial']
-    return pre_processed_df
+def filter_emg(df, channels=CHANNELS, cutoff=HIGH_PASS_FREQ, fs=SAMPLE_RATE,
+               butter_order=3, filter_type='highpass'):
+    df = df.copy()
+    for ch in channels:
+        df[ch] = df.groupby('trial')[ch].transform(
+            lambda s: butterworth_filter(s.to_numpy(), order=butter_order, cutoff=cutoff,
+                                         fs=fs, filter_type=filter_type)
+        )
+    return df
 
 # ===== feature extraction =========
+
+def channel_cols(ch):
+    """one channel's feature columns"""
+    return [f"{ch}_{f}" for f in BASE_FEATURES]
 
 def adc_to_volts(adc, vref=VREF, bits=BITS):
      return (adc * vref) / (2 ** bits - 1)
 
-def get_feature_df(df, read_trials=range(1, 9), classes=range(0, 5), filter=True, 
-                   order=3, fs=SAMPLE_RATE, hpf=HIGH_PASS_FREQ, lpf=LOW_PASS_FREQ):
-    df = df.copy()
-    df['emg'] = df['adc'].apply(lambda x: adc_to_volts(x))
-    if filter:
-         low_passed_df = filter_emg(df, cutoff=lpf, fs=fs, butter_order=order, filter_type='lowpass')
-         df = filter_emg(low_passed_df, cutoff=hpf, fs=fs, butter_order=order, filter_type='highpass')
-    df['trial_mask'] = df['trial'].apply(lambda x: x in read_trials)
-    df = df[df['trial_mask']]
-    df['class_mask'] = df["class"].apply(lambda x: x in classes)
-    df = df[df['class_mask']]
+freqs = np.fft.rfftfreq(WINDOW, d=1/SAMPLE_RATE)
 
-    windowed_class = df["class"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0])
-    windowed_subject = df["subject"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0])
-    windowed_trial = df["trial"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0])
-    windowed_rms_col = df["emg"].pow(2).rolling(window=WINDOW, step=STEP).mean().pow(0.5)
-    windowed_wfl_col = df["emg"].rolling(window=WINDOW, step=STEP).apply(lambda x: np.abs(np.diff(x)).sum())
-    windowed_stdev_col = df["emg"].rolling(window=WINDOW, step=STEP).std()
-    windowed_mav_col = df["emg"].rolling(window=WINDOW, step=STEP).apply(lambda x: np.abs(x).mean())
-    windowed_min_col = df["emg"].rolling(window=WINDOW, step=STEP).apply(lambda x: np.abs(x).min())
-    windowed_max_col = df["emg"].rolling(window=WINDOW, step=STEP).apply(lambda x: np.abs(x).max())
-    freqs = np.fft.rfftfreq(WINDOW, d=1/SAMPLE_RATE)
+def channel_features(s, prefix):
+    """window features for one filtered channel"""
+    roll = s.rolling(window=WINDOW, step=STEP)
+
     def mean_freq(x):
-        """frequency weighted avg"""
         power = np.abs(np.fft.rfft(x)) ** 2
         return np.sum(freqs * power) / np.sum(power)
-    windowed_mean_freq_col = df["emg"].rolling(window=WINDOW, step=STEP).apply(mean_freq, raw=True)
     def median_freq(x):
-        """emg median freq MDF"""
         power = np.abs(np.fft.rfft(x)) ** 2
         cum_power = np.cumsum(power)
         return freqs[np.searchsorted(cum_power, cum_power[-1] / 2)]
-    windowed_median_freq_col = df["emg"].rolling(window=WINDOW, step=STEP).apply(median_freq, raw=True)
-    def crossings(s): 
-        return (s.shift(1) * s < 0)
-    windowed_zc_col = crossings(df['emg']).rolling(window=WINDOW, step=STEP).sum()
-    
-    rolling_class = df["class"].rolling(window=WINDOW, step=STEP)
-    windowed_mask_mixed_col = rolling_class.min() == rolling_class.max()
-    rolling_trial = df["trial"].rolling(window=WINDOW, step=STEP)
-    windowed_mask_mixed_trial = rolling_trial.min() == rolling_trial.max()
     def ssc(x):
         diffs = np.diff(x)
         return np.sum(diffs[:-1] * diffs[1:] < 0)
-    windowed_ssc_col = df["emg"].rolling(window=WINDOW, step=STEP).apply(ssc, raw=True)
     def wamp(x, threshold=WAMP_THRESHOLD):
         return np.sum(np.abs(np.diff(x)) > threshold)
-    windowed_wamp_col = df["emg"].rolling(window=WINDOW, step=STEP).apply(wamp, raw=True)
-    feature_df = pd.DataFrame({"RMS": windowed_rms_col,
-                               "waveform_len": windowed_wfl_col,
-                               "MAV": windowed_mav_col,
-                               "max_abs": windowed_max_col,
-                               "min_abs": windowed_min_col,
-                               "std": windowed_stdev_col,
-                               "zero_crossings": windowed_zc_col,
-                               'mask_mixed_col': windowed_mask_mixed_col,
-                               "class": windowed_class,
-                               'subject': windowed_subject,
-                               'trial': windowed_trial,
-                               'mask_mixed_trial': windowed_mask_mixed_trial,
-                               'mean_freq': windowed_mean_freq_col,
-                               'median_freq': windowed_median_freq_col,
-                               "ssc": windowed_ssc_col,
-                               "wamp": windowed_wamp_col})
+
+    return pd.DataFrame({
+        f"{prefix}_RMS":            s.pow(2).rolling(window=WINDOW, step=STEP).mean().pow(0.5),
+        f"{prefix}_waveform_len":   roll.apply(lambda x: np.abs(np.diff(x)).sum(), raw=True),
+        f"{prefix}_MAV":            roll.apply(lambda x: np.abs(x).mean(), raw=True),
+        f"{prefix}_max_abs":        roll.apply(lambda x: np.abs(x).max(), raw=True),
+        f"{prefix}_min_abs":        roll.apply(lambda x: np.abs(x).min(), raw=True),
+        f"{prefix}_std":            roll.std(),
+        f"{prefix}_zero_crossings": (s.shift(1) * s < 0).rolling(window=WINDOW, step=STEP).sum(),
+        f"{prefix}_mean_freq":      roll.apply(mean_freq, raw=True),
+        f"{prefix}_median_freq":    roll.apply(median_freq, raw=True),
+        f"{prefix}_ssc":            roll.apply(ssc, raw=True),
+        f"{prefix}_wamp":           roll.apply(wamp, raw=True),
+    })
+
+
+def get_feature_df(df, read_trials=range(1, 9), classes=range(0, 5), filter=True,
+                   order=3, fs=SAMPLE_RATE, hpf=HIGH_PASS_FREQ, lpf=LOW_PASS_FREQ):
+    df = df.copy()
+    for raw, ch in zip(RAW_COLS, CHANNELS):
+        df[ch] = adc_to_volts(df[raw])          # works on a whole column, no .apply needed
+    if filter:
+        df = filter_emg(df, cutoff=lpf, fs=fs, butter_order=order, filter_type='lowpass')
+        df = filter_emg(df, cutoff=hpf, fs=fs, butter_order=order, filter_type='highpass')
+    df = df[df['trial'].isin(read_trials)]
+    df = df[df['class'].isin(classes)]
+
+    # labels and masks are shared by every channel, computed once
+    rolling_class = df["class"].rolling(window=WINDOW, step=STEP)
+    rolling_trial = df["trial"].rolling(window=WINDOW, step=STEP)
+    meta_df = pd.DataFrame({
+        "class":   df["class"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0]),
+        "subject": df["subject"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0]),
+        "trial":   df["trial"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0]),
+        "mask_mixed_col":   rolling_class.min() == rolling_class.max(),
+        "mask_mixed_trial": rolling_trial.min() == rolling_trial.max(),
+    })
+
+    feature_df = pd.concat([channel_features(df[ch], ch) for ch in CHANNELS] + [meta_df], axis=1)
     feature_df = feature_df[feature_df['mask_mixed_col']]
     feature_df = feature_df[feature_df['mask_mixed_trial']]
 
-    # drop each trials first window because Butterworth filter has
-    # 0 init cond. first window is filter's startup transient
+    # drop each trial's first window: the Butterworth filter starts from zero,
+    # so that window is the filter's startup transient
     feature_df = feature_df[feature_df.groupby('trial').cumcount() != 0]
     return feature_df
 
@@ -282,33 +274,37 @@ def save_performance_metrics(train_results, test_results, classes, classifier_ty
 # ========= runner ========
 
 def main():
-    # test trials must have all 4 classes present from the 17-23 range
-    # (open_hand isn't in 1-8, pinch/chaka 9-16, chaka missing trial 18)
+    os.makedirs(MODEL_PATH, exist_ok=True)
+
     train_trials = [t for t in TRIALS if t not in TEST_TRIALS]
-    train_feature, test_feature = get_train_test_df( data_path=DATA_PATH,
+    train_feature, test_feature = get_train_test_df(data_path=DATA_PATH,
                                                     train_trials=train_trials,
                                                     test_trials=TEST_TRIALS,
                                                     classes=CLASSES)
-
     train_cal = apply_baseline_calibration(train_feature)
     test_cal = apply_baseline_calibration(test_feature)
 
+    # ablation: does the second channel help?
+    for name, cols in {"ch1": channel_cols("ch1"),
+                       "ch2": channel_cols("ch2"),
+                       "both": FEATURE_COLS}.items():
+        lda = train_lda(train_cal, feature_cols=cols)
+        train_res = evaluate_lda_recalibrated(lda, train_cal, feature_cols=cols)
+        test_res = evaluate_lda_recalibrated(lda, test_cal, feature_cols=cols)
+        save_performance_metrics(train_res, test_res, CLASSES, classifier_type=f"lda_recal_{name}")
+        print(f"{name}: test bacc {test_res['bacc']:.3f}")
 
-    lda = train_lda(train_cal, store_covariance=True)
-    train_centroids = lda.means_.tolist()
-    train_priors = lda.priors_.tolist()
-    covariance_path = os.path.join(MODEL_PATH, "lda_shared_covariance.npy")
-    centroids_path = os.path.join(MODEL_PATH, "train_centroids.json")
-    priors_path = os.path.join(MODEL_PATH, "class_priors.json")
-    np.save(covariance_path, lda.covariance_)
-    with open(centroids_path, "w") as file:
-        json.dump(train_centroids, file)
-    with open(priors_path, "w") as file:
-        json.dump(train_priors, file)
-
-    lda_train_results = evaluate_lda_recalibrated(lda, train_cal)
-    lda_test_results = evaluate_lda_recalibrated(lda, test_cal)
-    save_performance_metrics(lda_train_results, lda_test_results, CLASSES, classifier_type='lda_recal')
+    # the deployed model uses both channels
+    lda = train_lda(train_cal, feature_cols=FEATURE_COLS)
+    np.save(os.path.join(MODEL_PATH, "lda_shared_covariance.npy"), lda.covariance_)
+    with open(os.path.join(MODEL_PATH, "train_centroids.json"), "w") as f:
+        json.dump(lda.means_.tolist(), f)
+    with open(os.path.join(MODEL_PATH, "class_priors.json"), "w") as f:
+        json.dump(lda.priors_.tolist(), f)
+    with open(os.path.join(MODEL_PATH, "feature_columns.json"), "w") as f:
+        json.dump(FEATURE_COLS, f)
+    with open(os.path.join(MODEL_PATH, "class_mapping.json"), "w") as f:
+        json.dump({str(k): v for k, v in CLASS_MAPPING.items()}, f)
 
 if __name__ == "__main__":
     main()

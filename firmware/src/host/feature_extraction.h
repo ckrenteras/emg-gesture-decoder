@@ -1,5 +1,6 @@
 #pragma once
 #include <stdio.h>
+#include <stdint.h>
 #include <iostream>
 #include <vector>
 #include <cmath>
@@ -13,7 +14,9 @@ const size_t WINDOW = 400;
 const size_t STEP = 200;
 const size_t NUM_FREQ_BINS = WINDOW / 2 + 1; // np.fft.rfft of a 400 sample window
 const float WAMP_THRESH = 0.003;
-const int NUM_FEATURES = 10; // must equal MODEL_NUM_FEATURES (static_assert in pred.cpp)
+const int NUM_CHANNELS = 2;
+const int FEATURES_PER_CHANNEL = 10;
+const int NUM_FEATURES = NUM_CHANNELS * FEATURES_PER_CHANNEL; // must equal MODEL_NUM_FEATURES (static_assert in pred.cpp)
 
 const float BITS = 10;
 const float VREF = 3.7;
@@ -73,4 +76,22 @@ public:
 private:
     void extract_window();
     void process_features(const std::vector<float>& window, float prev_sample);
+};
+
+
+// one single-channel extractor per channel (each keeps its own filters and history),
+// presenting the same interface main.cpp used for the single-channel extractor
+class MultiChannelExtractor {
+private:
+    std::vector<RealtimeFeatureExtractor> channels;
+    std::vector<float> combined; // channel-major: ch1's features then ch2's, matching FEATURE_COLS
+    bool ready = false;
+public:
+    MultiChannelExtractor();
+    // one raw ADC reading per channel; returns true when it completed a window
+    bool push_sample(const uint16_t* adc);
+    const std::vector<float>& get_features() const;
+    bool features_ready() const;
+    void clear_features_ready();
+    void reset_windows();
 };
