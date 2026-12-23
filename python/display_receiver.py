@@ -70,7 +70,7 @@ def main():
                     show("Error", f"code {pkt.error}") # error cases to be added
         elif (isinstance(pkt, protocol.Prediction)):
             gesture_name = gesture_name_for(pkt.gesture_id)
-            show(gesture_name, f'{pkt.confidence}:.0% confident')
+            show(gesture_name, f'{pkt.confidence:.0%} confident')
 
     def poll():
         global last_packet_time

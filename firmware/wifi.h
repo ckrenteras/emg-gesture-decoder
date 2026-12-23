@@ -1,11 +1,12 @@
 #pragma once
-#include <WiFiS3.h>
+#include <WiFiNINA.h>
 #include <WiFiUdp.h>
+#include "protocol.h"
 
-
-static constexpr int MAX_HOST_ATTEMPTS = 5;
-bool start_access_point(const char *ssid, const char *password);
-bool start_host_net(const char *ssid, const char *password, WiFiUDP &udp, uint16_t port);
-void stop_host_network(WiFiUDP &udp);
-bool send_host_ptate(WiFiUDP &udp, const PredictionPacket &pkt);
+bool start_host_net(const char *ssid, const char *password);
+void stop_host_network();
+void poll_clients();
+bool send_prediction(uint8_t gesture_id, uint8_t confidence);
+bool send_status(uint8_t state, uint8_t gesture_id, uint8_t countdown, uint8_t error);
+bool has_clients();
 
