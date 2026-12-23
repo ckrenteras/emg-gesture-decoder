@@ -1,6 +1,7 @@
 data/
-python/__pycache__
-python/compare_electrode_placement.ipynb
-firmware/secrets.h
-firmware/wifi_test/
+__pycache__/
+python/analysis/compare_electrode_placement.ipynb
+firmware/include/secrets.h
 firmware/PORT_NOTES.md
+.pio/
+.DS_Store
