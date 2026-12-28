@@ -84,11 +84,11 @@ private:
 class MultiChannelExtractor {
 private:
     std::vector<RealtimeFeatureExtractor> channels;
-    std::vector<float> combined; // channel-major: ch1's features then ch2's, matching FEATURE_COLS
+    std::vector<float> combined_features; // channel-major: ch1's features then ch2's, matching FEATURE_COLS
     bool ready = false;
 public:
     MultiChannelExtractor();
-    // one raw ADC reading per channel; returns true when it completed a window
+    // one raw ADC reading per channel, returns true when it completed a window
     bool push_sample(const uint16_t* adc);
     const std::vector<float>& get_features() const;
     bool features_ready() const;

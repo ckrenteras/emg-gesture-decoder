@@ -239,9 +239,13 @@ void RealtimeFeatureExtractor::reset_windows() {
     pushed_first_window = false;
 }
 
-const std::vector<float>& RealtimeFeatureExtractor::get_features() const { return features; }
+const std::vector<float>& RealtimeFeatureExtractor::get_features() const { 
+    return features; 
+}
 
-bool RealtimeFeatureExtractor::features_ready() const {return has_new_features; }
+bool RealtimeFeatureExtractor::features_ready() const {
+    return has_new_features; 
+}
 
 void RealtimeFeatureExtractor::clear_features_ready() {
     has_new_features = false;
@@ -284,7 +288,7 @@ void RealtimeFeatureExtractor::process_features(const std::vector<float>& window
 
 // ======== multi channel ========
 
-MultiChannelExtractor::MultiChannelExtractor() : combined(NUM_FEATURES, 0.0f) {
+MultiChannelExtractor::MultiChannelExtractor() : combined_features(NUM_FEATURES, 0.0f) {
     channels.reserve(NUM_CHANNELS);
     for (int c = 0; c < NUM_CHANNELS; c++) {
         channels.emplace_back(WINDOW, WINDOW - STEP, VREF, BITS, WAMP_THRESH);
@@ -303,16 +307,20 @@ bool MultiChannelExtractor::push_sample(const uint16_t* adc) {
     }
     for (int c = 0; c < NUM_CHANNELS; c++) {
         const std::vector<float>& f = channels[c].get_features();
-        std::copy(f.begin(), f.end(), combined.begin() + c * FEATURES_PER_CHANNEL);
+        std::copy(f.begin(), f.end(), combined_features.begin() + c * FEATURES_PER_CHANNEL);
         channels[c].clear_features_ready();
     }
     ready = true;
     return true;
 }
 
-const std::vector<float>& MultiChannelExtractor::get_features() const { return combined; }
+const std::vector<float>& MultiChannelExtractor::get_features() const { 
+    return combined_features; 
+}
 
-bool MultiChannelExtractor::features_ready() const { return ready; }
+bool MultiChannelExtractor::features_ready() const {
+    return ready;
+}
 
 void MultiChannelExtractor::clear_features_ready() {
     ready = false;

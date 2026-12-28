@@ -94,17 +94,17 @@ def channel_features(s, prefix):
         return np.sum(np.abs(np.diff(x)) > threshold)
 
     return pd.DataFrame({
-        f"{prefix}_RMS":            s.pow(2).rolling(window=WINDOW, step=STEP).mean().pow(0.5),
-        f"{prefix}_waveform_len":   roll.apply(lambda x: np.abs(np.diff(x)).sum(), raw=True),
-        f"{prefix}_MAV":            roll.apply(lambda x: np.abs(x).mean(), raw=True),
-        f"{prefix}_max_abs":        roll.apply(lambda x: np.abs(x).max(), raw=True),
-        f"{prefix}_min_abs":        roll.apply(lambda x: np.abs(x).min(), raw=True),
-        f"{prefix}_std":            roll.std(),
+        f"{prefix}_RMS": s.pow(2).rolling(window=WINDOW, step=STEP).mean().pow(0.5),
+        f"{prefix}_waveform_len": roll.apply(lambda x: np.abs(np.diff(x)).sum(), raw=True),
+        f"{prefix}_MAV": roll.apply(lambda x: np.abs(x).mean(), raw=True),
+        f"{prefix}_max_abs": roll.apply(lambda x: np.abs(x).max(), raw=True),
+        f"{prefix}_min_abs": roll.apply(lambda x: np.abs(x).min(), raw=True),
+        f"{prefix}_std": roll.std(),
         f"{prefix}_zero_crossings": (s.shift(1) * s < 0).rolling(window=WINDOW, step=STEP).sum(),
-        f"{prefix}_mean_freq":      roll.apply(mean_freq, raw=True),
-        f"{prefix}_median_freq":    roll.apply(median_freq, raw=True),
-        f"{prefix}_ssc":            roll.apply(ssc, raw=True),
-        f"{prefix}_wamp":           roll.apply(wamp, raw=True),
+        f"{prefix}_mean_freq": roll.apply(mean_freq, raw=True),
+        f"{prefix}_median_freq": roll.apply(median_freq, raw=True),
+        f"{prefix}_ssc": roll.apply(ssc, raw=True),
+        f"{prefix}_wamp": roll.apply(wamp, raw=True),
     })
 
 
@@ -112,26 +112,27 @@ def get_feature_df(df, read_trials=range(1, 9), classes=range(0, 5), filter=True
                    order=3, fs=SAMPLE_RATE, hpf=HIGH_PASS_FREQ, lpf=LOW_PASS_FREQ):
     df = df.copy()
     for raw, ch in zip(RAW_COLS, CHANNELS):
-        df[ch] = adc_to_volts(df[raw])          # works on a whole column, no .apply needed
+        df[ch] = adc_to_volts(df[raw])
     if filter:
         df = filter_emg(df, cutoff=lpf, fs=fs, butter_order=order, filter_type='lowpass')
         df = filter_emg(df, cutoff=hpf, fs=fs, butter_order=order, filter_type='highpass')
-    df = df[df['trial'].isin(read_trials)]
+    df = df[df['trial'].isin(read_trials)] # if ignoring select trials or classes
     df = df[df['class'].isin(classes)]
 
     # labels and masks are shared by every channel, computed once
     rolling_class = df["class"].rolling(window=WINDOW, step=STEP)
     rolling_trial = df["trial"].rolling(window=WINDOW, step=STEP)
     meta_df = pd.DataFrame({
-        "class":   df["class"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0]),
+        "class": df["class"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0]),
         "subject": df["subject"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0]),
-        "trial":   df["trial"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0]),
-        "mask_mixed_col":   rolling_class.min() == rolling_class.max(),
+        "trial": df["trial"].rolling(window=WINDOW, step=STEP).apply(lambda w: w.iloc[0]),
+        "mask_mixed_col": rolling_class.min() == rolling_class.max(),
         "mask_mixed_trial": rolling_trial.min() == rolling_trial.max(),
     })
 
     feature_df = pd.concat([channel_features(df[ch], ch) for ch in CHANNELS] + [meta_df], axis=1)
-    feature_df = feature_df[feature_df['mask_mixed_col']]
+    feature_df = feature_df[feature_df['mask_mixed_col']] # applies filters from lines 129/130 to avoid mixed trials
+                                                          # /mixed class windows
     feature_df = feature_df[feature_df['mask_mixed_trial']]
 
     # drop each trial's first window: the Butterworth filter starts from zero,

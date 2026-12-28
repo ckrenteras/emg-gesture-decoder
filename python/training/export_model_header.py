@@ -1,9 +1,5 @@
-"""Bake the trained LDA parameters in models/<version>/ into a C++ header for the Teensy.
-
-The Teensy has no filesystem, so the firmware can't read the .json/.npy files at runtime.
-Rerun this (and reflash) after every retrain:
-
-    cd python && python export_model_header.py
+"""teensy firmware can't read the .json or .npy files at runtime. This file exists to convert those
+to a .h file that can be used in realtime
 """
 import json
 import os

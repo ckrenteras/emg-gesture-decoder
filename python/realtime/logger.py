@@ -5,16 +5,17 @@ import os
 SERIAL_PORT = "/dev/cu.usbmodem202636001"
 BAUD_RATE = 115200
 
-GESTURE = 'chaka'
-CLASS = 6
+GESTURE = 'rest'
+CLASS = 0
 
 SUBJECT = 1
-TRIAL = 24
+TRIAL = 1
 
 ARM = 'left'
 # 'c' = single channel recordings, 'd' = two channel (adc1, adc2)
 FILE_SUFFIX = 'd'
-OUTPUT_PATH = os.path.join('..', '..', 'data', 'my_data', 'subject_one', 'individual_files', f'{GESTURE}_subject_{SUBJECT}_{ARM}_trial_{TRIAL:02d}{FILE_SUFFIX}.csv')
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUTPUT_PATH = os.path.join(PROJECT_ROOT, 'data', 'my_data', 'subject_one', 'individual_files', f'{GESTURE}_subject_{SUBJECT}_{ARM}_trial_{TRIAL:02d}{FILE_SUFFIX}.csv')
 
 if os.path.exists(OUTPUT_PATH):
     raise FileExistsError(f'{OUTPUT_PATH} already exists. Change TRIAL or delete the file first')
