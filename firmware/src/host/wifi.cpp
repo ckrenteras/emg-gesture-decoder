@@ -24,40 +24,36 @@ static uint16_t tx_seq = 0;
 
 static bool start_access_point(const char *ssid, const char *password)
 {
+    WiFi.config(IPAddress(192, 168, 77, 1)); 
     int status = WiFi.beginAP(ssid, password);
-    return status == WL_AP_LISTENING;
+    return status == WL_AP_LISTENING || status == WL_AP_CONNECTED;
 }
 
 bool start_host_net(const char *ssid, const char *password)
 {
-    bool accessPointReady = false;
     WiFi.setPins(SPIWIFI_SS, SPIWIFI_ACK, ESP32_RESETN, ESP32_GPIO0, &SPI);
     for (int i = 0; i < MAX_CLIENTS; i++) {
         clients[i].active = false;
     }
     for (int i = 0; i < MAX_HOST_ATTEMPTS; i++)
     {
-        if (!accessPointReady)
+        if (!start_access_point(ssid, password))
         {
-            accessPointReady = start_access_point(ssid, password);
+            Serial.println("Could not start access point");
         }
-        if (accessPointReady && udp.begin(UDP_PORT))
+        else if (!udp.begin(UDP_PORT))
         {
+            Serial.println("Could not open UDP port");
+
+        }
+        else {
             Serial.print("AP started, host IP: ");
             Serial.println(WiFi.localIP());
             return true;
         }
-        // arbitrary delay so we dont kill the signal
+        // reset the signal between attempts
+        WiFi.end();
         delay(500);
-    }
-
-    if (!accessPointReady)
-    {
-        Serial.println("Could not start access point");
-    }
-    else
-    {
-        Serial.println("Could not open UDP port");
     }
     return false;
 }

@@ -80,7 +80,7 @@ def main():
             while True:
                 data, _ = sock.recvfrom(256)
                 pkt = protocol.parse(data)
-                if pkt is  None:
+                if pkt is None:
                     continue
                 last_packet_time = time.monotonic()
                 process_pkt(pkt)

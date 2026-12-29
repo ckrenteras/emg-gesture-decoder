@@ -22,7 +22,7 @@ WAMP_THRESHOLD = 0.003
 
 
 # ====== dataset consts =======
-TRIALS = range(1, 13)
+TRIALS = range(1, 16)
 CLASSES = [0, 1, 2, 5, 6] # rest, open_hand, fist, three, chaka
 BITS = 10
 VREF = 3.7
@@ -44,7 +44,7 @@ CLASS_MAPPING = {
 }
 
 # ====== training consts ===========
-TEST_TRIALS = [2, 7, 10] 
+TEST_TRIALS = [2, 7, 10, 13] 
 RECAL_CALIBRATION_WINDOWS = 40 #~4s
 
 #======== pre processing ============

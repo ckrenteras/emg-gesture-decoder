@@ -20,9 +20,8 @@ const uint32_t POLL_INTERVAL_MS  = 50; // how often to check for client check-in
 // match that here after each flush by skipping the first 2 windows
 const size_t WINDOWS_TO_SKIP = WINDOW / STEP;
 
-// pred_realtime.py averages LDA scores over the last 10 windows (~1 s)
-// scores are linear in the features, so averaging the features first picks the same class
-const size_t NUM_WINDOWS_FOR_VOTE = 10;
+// increased from 10—still too much jitter at 10 windows, ~1.5s
+const size_t NUM_WINDOWS_FOR_VOTE = 15;
 
 
 // ====== fsm =====
@@ -140,7 +139,7 @@ void predict_and_send(const std::vector<float>& features) {
         recent_windows.push_back(calibrated);
     } 
     else {
-        recent_windows[recent_head] = calibrated;  // overwrite the oldest
+        recent_windows[recent_head] = calibrated; // overwrite the oldest
         recent_head = (recent_head + 1) % NUM_WINDOWS_FOR_VOTE;
     }
     if (recent_windows.size() < NUM_WINDOWS_FOR_VOTE) {
@@ -164,7 +163,10 @@ void predict_and_send(const std::vector<float>& features) {
 void update_state(uint32_t now, const std::vector<float>* window) {
     switch (state) {
         case WAIT_CONNECT:
-            if (has_clients()) enter(COUNTDOWN);
+            if (has_clients())  {
+                enter(COUNTDOWN);
+                break;
+            }
             break;
 
         case COUNTDOWN: {
@@ -176,11 +178,12 @@ void update_state(uint32_t now, const std::vector<float>* window) {
             if (elapsed_s >= COUNTDOWN_SECONDS) {
                 start_fresh_windows();
                 enter(CALIBRATE);
+                break;
             } 
             else {
                 status_update(now, ST_CALIB_COUNTDOWN, COUNTDOWN_SECONDS - elapsed_s);
-            }
-            break; 
+                break;
+            } 
         }
 
         case CALIBRATE: {
@@ -200,7 +203,9 @@ void update_state(uint32_t now, const std::vector<float>* window) {
         }
 
         case RUNNING:
-            if (window) predict_and_send(*window);
+            if (window) {
+                predict_and_send(*window);
+            }
             break;
     }
 }
@@ -213,9 +218,9 @@ void setup() {
         if (i != MODEL_REST_INDEX) calib_order.push_back(MODEL_CLASS_IDS[i]);
     }
     centroids = MatrixXd(NUM_FEATURES, MODEL_NUM_CLASSES);
-
-    if (!start_host_net(AP_SSID, AP_PASSWORD)) {
-        while (true) delay(1000); // nothing useful to do without the network
+    delay(2000);
+    while (!start_host_net(AP_SSID, AP_PASSWORD)) {
+        delay(1000); // keep trying to connect
     }
     // started after the blocking AP start so the ring buffer doesn't overflow during it
     start_sampling();

@@ -5,7 +5,7 @@ from typing import NamedTuple
 
 # ====== shared w/ firmware ======
 UDP_PORT = 4210
-HOST_IP = "192.168.4.1" # update
+HOST_IP = "192.168.77.1"
 
 class PacketType(IntEnum):
     CHECK = 0

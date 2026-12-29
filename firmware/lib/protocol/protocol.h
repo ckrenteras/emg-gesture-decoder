@@ -3,7 +3,7 @@
 
 const uint16_t UDP_PORT = 4210;
 static constexpr unsigned long CLIENT_TIMEOUT_MS = 3000; //drop client if unresponsive 3s
-static const char* AP_SSID = "emg_net";
+static const char* AP_SSID = "emg_wifi";
 
 enum PacketType : uint8_t {
     PKT_CHECK = 0, // client sends check-in to host ~once per second so we don't drop functioning connections
