@@ -6,12 +6,12 @@ import numpy as np
 from train_offline_models import (
     FEATURE_COLS,
     get_feature_df, apply_baseline_calibration,
-    train_rf, evaluate_model_detailed, get_df_features_labels,
+    train_lda, evaluate_lda_recalibrated, get_df_features_labels,
 )
-
-DATA_DIR = os.path.join("..", "..", "data", "my_data", "subject_one", "combined_subject_one.csv")
-CLASS_CODE = {"rest": 0, "open_hand": 1, "pinch": 3, "index": 4, "rock_you": 5, "chaka": 6}
-RESULTS_DIR = os.path.join("..", "results", "my_data", "gesture_candidates")
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DATA_DIR = os.path.join(PROJECT_ROOT, "data", "my_data", "subject_one", "combined_subject_one.csv")
+CLASS_CODE = {"rest": 0, "open_hand": 1, "fist": 2, "three": 5}
+RESULTS_DIR = os.path.join(PROJECT_ROOT, "results", "my_data", "gesture_candidates")
 
 
 def run_loto(gesture_trials, label, data_dir=DATA_DIR, results_dir=RESULTS_DIR):
@@ -28,8 +28,8 @@ def run_loto(gesture_trials, label, data_dir=DATA_DIR, results_dir=RESULTS_DIR):
         test_cal = cal_df[cal_df["trial"] == held_out]
         if test_cal.empty:
             continue
-        model = train_rf(train_cal, feature_cols=FEATURE_COLS)
-        results = evaluate_model_detailed(model, test_cal, feature_cols=FEATURE_COLS)
+        model = train_lda(train_cal, feature_cols=FEATURE_COLS)
+        results = evaluate_lda_recalibrated(model, test_cal, feature_cols=FEATURE_COLS)
         fold_rows.append({"held_out_trial": held_out,
                            "score": results["score"], "f1": results["f1"], "bacc": results["bacc"]})
         features, labels = get_df_features_labels(test_cal)
@@ -48,20 +48,21 @@ def run_loto(gesture_trials, label, data_dir=DATA_DIR, results_dir=RESULTS_DIR):
 
 def main():
     # rest/open_hand/pinch use the same set of trials
-    rest = list(range(1, 24))
-    open_hand_relaxed = list(range(9, 24))
-    pinch = list(range(1, 9)) + list(range(17, 24))
+    rest = list(range(1, 7))
+    open_hand = list(range(1, 7))
+    fist = list(range(1, 7))
+    three = list(range(1, 7))
 
     run_loto({
         "rest": rest,
-        "open_hand": open_hand_relaxed,
-        "pinch": pinch,
-        "chaka": list(range(1, 9)) + [17, 19, 20, 21, 22, 23],  # trial 18 missing
-    }, "rest, open_hand(relaxed), pinch, chaka")
+        "open_hand": open_hand,
+        "fist": fist,
+        "three": three
+    }, "rest, open_hand, fist, three")
 
     run_loto({
         "rest": rest,
-        "open_hand": open_hand_relaxed,
+        "open_hand": open_hand,
         "pinch": pinch,
         "rock_you": list(range(1, 9)) + list(range(17, 21)),
     }, "rest, open_hand(relaxed), pinch, rock_you")

@@ -27,7 +27,7 @@ LdaResult predict(const VectorXd& x, const lda_model& model) {
     return { model.class_labels[best_i], 1.0 / sum };   // winner's term is exp(0) = 1
 }
 
-void load_lda_model(lda_model& modehl, const MatrixXd& centroids) {
+void load_lda_model(lda_model& model, const MatrixXd& centroids) {
     model.num_classes = MODEL_NUM_CLASSES;
     model.class_labels.assign(MODEL_CLASS_IDS, MODEL_CLASS_IDS + MODEL_NUM_CLASSES);
     model.priors.assign(MODEL_PRIORS, MODEL_PRIORS + MODEL_NUM_CLASSES);

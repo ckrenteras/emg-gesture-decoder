@@ -9,6 +9,8 @@
 
 const float LOW_PASS_FREQ = 500;
 const float HIGH_PASS_FREQ = 20;
+const float NOTCH_FREQ = 60;
+const float NOTCH_Q = 30;
 const float SAMPLE_RATE = 2000; // Hz
 const size_t WINDOW = 400;
 const size_t STEP = 200;
@@ -63,6 +65,7 @@ private:
     std::vector<float> sin_table;
     ButterworthFilter lowpass;
     ButterworthFilter highpass;
+    NotchFilter notch;
     bool has_new_features = false;
 public:
     RealtimeFeatureExtractor(size_t window_sz, size_t overlap, float ref_v, float num_bits, float wamp_threshold);

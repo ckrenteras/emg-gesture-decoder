@@ -12,21 +12,21 @@
             "type": "platformio-debug",
             "request": "launch",
             "name": "PIO Debug",
-            "executable": "/Users/ckrenteras2024/Desktop/Career/Projects/emg-gesture-decoder/.pio/build/collect/firmware.elf",
-            "projectEnvName": "collect",
+            "executable": "/Users/ckrenteras2024/Desktop/Career/Projects/emg-gesture-decoder/.pio/build/host/firmware.elf",
+            "projectEnvName": "host",
             "toolchainBinDir": "/Users/ckrenteras2024/.platformio/packages/toolchain-gccarmnoneeabi-teensy/bin",
             "internalConsoleOptions": "openOnSessionStart",
             "preLaunchTask": {
                 "type": "PlatformIO",
-                "task": "Pre-Debug (collect)"
+                "task": "Pre-Debug (host)"
             }
         },
         {
             "type": "platformio-debug",
             "request": "launch",
             "name": "PIO Debug (skip Pre-Debug)",
-            "executable": "/Users/ckrenteras2024/Desktop/Career/Projects/emg-gesture-decoder/.pio/build/collect/firmware.elf",
-            "projectEnvName": "collect",
+            "executable": "/Users/ckrenteras2024/Desktop/Career/Projects/emg-gesture-decoder/.pio/build/host/firmware.elf",
+            "projectEnvName": "host",
             "toolchainBinDir": "/Users/ckrenteras2024/.platformio/packages/toolchain-gccarmnoneeabi-teensy/bin",
             "internalConsoleOptions": "openOnSessionStart"
         },
@@ -34,8 +34,8 @@
             "type": "platformio-debug",
             "request": "launch",
             "name": "PIO Debug (without uploading)",
-            "executable": "/Users/ckrenteras2024/Desktop/Career/Projects/emg-gesture-decoder/.pio/build/collect/firmware.elf",
-            "projectEnvName": "collect",
+            "executable": "/Users/ckrenteras2024/Desktop/Career/Projects/emg-gesture-decoder/.pio/build/host/firmware.elf",
+            "projectEnvName": "host",
             "toolchainBinDir": "/Users/ckrenteras2024/.platformio/packages/toolchain-gccarmnoneeabi-teensy/bin",
             "internalConsoleOptions": "openOnSessionStart",
             "loadMode": "manual"

@@ -27,8 +27,8 @@ void loop()
   if (current_time - last_print_time >= SAMPLE_INTERVAL_MICROS) {
     last_print_time += SAMPLE_INTERVAL_MICROS;
 
-    int adc1 = analogRead(CH1_PIN);
-    int adc2 = analogRead(CH2_PIN);
+    int adc1 = analogRead(CH1_PIN); // posterior forearm
+    int adc2 = analogRead(CH2_PIN); // anterior forearm
     unsigned long elapsed_ms = (current_time - START_TIME) / 1000;
 
     Serial.print(sample_no);

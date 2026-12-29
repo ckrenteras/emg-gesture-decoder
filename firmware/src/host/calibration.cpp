@@ -76,9 +76,7 @@ void ButterworthFilter::configure(FilterType type, float cutoff_freq, float samp
     float K2 = K * K;
 
     const float Q = 1.0f; // the 2nd order factor of a 3rd order Butterworth
-
     float norm = 1.0f / (1.0f + (K / Q) + K2);
-
     if (type == LOWPASS) {
         b0 = K2 * norm;
         b1 = 2.0f * b0;
@@ -127,4 +125,22 @@ void ButterworthFilter::reset() {
     y2 = 0;
     u1 = 0;
     w1 = 0;
+}
+
+void NotchFilter::configure(float f0, float Q, float sample_rate) {
+    const float pi = 3.1415926535f;
+    float w0 = 2.0f * pi * f0 / sample_rate;
+    float gain = 1.0f / (1.0f + std::tan(w0 / Q / 2.0f));
+    b0 = gain;
+    b1 = -2.0f * gain * std::cos(w0);
+    b2 = gain;
+    a1 = b1;
+    a2 = 2.0f * gain - 1.0f;
+}
+
+float NotchFilter::process(float x0) {
+    float y0 = b0*x0 + b1*x1 + b2*x2 - a1*y1 - a2*y2;
+    x2 = x1;  x1 = x0;
+    y2 = y1;  y1 = y0;
+    return y0;
 }

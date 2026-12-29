@@ -5,11 +5,11 @@ import os
 SERIAL_PORT = "/dev/cu.usbmodem202636001"
 BAUD_RATE = 115200
 
-GESTURE = 'rest'
-CLASS = 0
+GESTURE = 'chaka'
+CLASS = 6
 
 SUBJECT = 1
-TRIAL = 1
+TRIAL = 12
 
 ARM = 'left'
 # 'c' = single channel recordings, 'd' = two channel (adc1, adc2)

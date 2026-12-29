@@ -2,15 +2,15 @@ import os
 import pandas as pd
 import numpy as np
 
-from train_models_v4 import (
+from train_offline_models import (
     DATA_PATH, CLASSES, FEATURE_COLS, TRIALS,
     get_feature_df, apply_baseline_calibration,
-    train_log_reg, train_rf, evaluate_model_detailed, train_lda, evaluate_lda_recalibrated
+    train_lda, evaluate_lda_recalibrated
 )
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+RESULTS_PATH = os.path.join(PROJECT_ROOT, 'results', 'my_data')
 
-RESULTS_PATH = os.path.join('..', 'results', 'my_data')
-
-TRAINERS = {'log_reg': train_log_reg, 'rf': train_rf, 'lda': train_lda}
+TRAINERS = {'lda': train_lda}
 
 
 def run_loto_cv(data_path=DATA_PATH, trials=TRIALS, classes=CLASSES, feature_cols=FEATURE_COLS):
@@ -37,8 +37,6 @@ def run_loto_cv(data_path=DATA_PATH, trials=TRIALS, classes=CLASSES, feature_col
             if (name == 'lda'):
                 
                 results = evaluate_lda_recalibrated(model, test_cal, feature_cols=feature_cols)
-            else:
-                results = evaluate_model_detailed(model, test_cal, feature_cols=feature_cols)
             fold_rows.append({
                 'classifier': name,
                 'held_out_trial': held_out,

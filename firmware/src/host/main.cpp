@@ -11,7 +11,7 @@
 // ====== settings =====
 
 const size_t   REST_CALIBRATION_WINDOWS = 49; // ~5 s
-const size_t   GESTURE_CALIBRATION_WINDOWS = 23;  // ~2.6 s per active gesture
+const size_t   GESTURE_CALIBRATION_WINDOWS = 46;  // ~4.5 s per active gesture
 const uint32_t COUNTDOWN_SECONDS = 3;
 const uint32_t STATUS_INTERVAL_MS = 1000; // avoid timeout during calibration
 const uint32_t POLL_INTERVAL_MS  = 50; // how often to check for client check-ins
@@ -102,8 +102,9 @@ void finish_step() {
         rest_median = stats[0];
         rest_mad = stats[1];
         rest_mean = stats[2];
+        std::vector<float> rest_center = apply_baseline_calibration(rest_mean, rest_median, rest_mad);
         for (int i = 0; i < NUM_FEATURES; i++) {
-            centroids(i, column_for(calib_order[0])) = rest_mean[i];  // TODO raw vs calibrated units?
+            centroids(i, column_for(calib_order[0])) = rest_center[i]; 
         }
     } 
     else {

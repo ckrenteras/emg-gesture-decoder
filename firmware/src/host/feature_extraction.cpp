@@ -203,10 +203,11 @@ RealtimeFeatureExtractor::RealtimeFeatureExtractor(size_t window_sz, size_t over
 
     lowpass.configure(ButterworthFilter::LOWPASS, LOW_PASS_FREQ, SAMPLE_RATE);
     highpass.configure(ButterworthFilter::HIGHPASS, HIGH_PASS_FREQ, SAMPLE_RATE);
+    notch.configure(NOTCH_FREQ, NOTCH_Q, SAMPLE_RATE);
 }
 
 bool RealtimeFeatureExtractor::push_sample(float adc) {
-    float sample = highpass.process(lowpass.process(adc_to_volts(adc, vref, bits)));
+    float sample = notch.process(highpass.process(lowpass.process(adc_to_volts(adc, vref, bits))));
 
     buffer[write_head] = sample;
     buffer[history_len + write_head] = sample;

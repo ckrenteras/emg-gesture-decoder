@@ -3,14 +3,14 @@ import os
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, sosfilt, iirnotch, tf2sos
 from scipy.stats import median_abs_deviation
 import sklearn.metrics as metrics
 import json
-
-DATA_PATH = csv_path = os.path.join("..", "..", "data", 'my_data', 'subject_one', "combined_subject_one_2ch.csv")
-RESULTS_PATH = os.path.join('..', 'results', 'my_data')
-MODEL_PATH = os.path.join("..", "..", "models", "v5")
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DATA_PATH = csv_path = os.path.join(PROJECT_ROOT, "data", 'my_data', 'subject_one', "combined_subject_one_2ch.csv")
+RESULTS_PATH = os.path.join(PROJECT_ROOT, 'results', 'my_data')
+MODEL_PATH = os.path.join(PROJECT_ROOT, "models", "v5")
 
 # ======= pre processing consts =====
 LOW_PASS_FREQ = 500
@@ -22,8 +22,8 @@ WAMP_THRESHOLD = 0.003
 
 
 # ====== dataset consts =======
-TRIALS = range(1, 33)
-CLASSES = [0, 1, 3, 6] # rest, open_hand, pinch, chaka, easy to distinguish
+TRIALS = range(1, 13)
+CLASSES = [0, 1, 2, 5, 6] # rest, open_hand, fist, three, chaka
 BITS = 10
 VREF = 3.7
 
@@ -34,17 +34,18 @@ CHANNELS = ['ch1', 'ch2']
 BASE_FEATURES = ["RMS", "waveform_len", "MAV", "max_abs", "min_abs", "std",
                  "zero_crossings", "mean_freq", "median_freq", "ssc"]
 FEATURE_COLS = [f"{ch}_{f}" for ch in CHANNELS for f in BASE_FEATURES]
-CALIBRATION_Z_CLIP = 32
+CALIBRATION_Z_CLIP = 500
 CLASS_MAPPING = {
     0: "rest",
     1: "open_hand",
-    3: "pinch",
+    2: "fist",
+    5: "three",
     6: "chaka"
 }
 
 # ====== training consts ===========
-TEST_TRIALS = [32, 30, 19, 18, 20, 23, 29] 
-RECAL_CALIBRATION_WINDOWS = 20 #2.1s
+TEST_TRIALS = [2, 7, 10] 
+RECAL_CALIBRATION_WINDOWS = 40 #~4s
 
 #======== pre processing ============
 
@@ -54,6 +55,10 @@ def butterworth_filter(data, order=3, cutoff=HIGH_PASS_FREQ, fs=SAMPLE_RATE, fil
     sos = butter(N=order, Wn=cutoff, fs=SAMPLE_RATE, btype=filter_type, output='sos')
     filtered_data = sosfilt(sos, data)
     return filtered_data
+
+def notch_filter(data, f0=60, Q=30, fs=SAMPLE_RATE):
+    sos_notch = tf2sos(*iirnotch(f0, Q, fs))
+    return sosfilt(sos_notch, data)
     
 def filter_emg(df, channels=CHANNELS, cutoff=HIGH_PASS_FREQ, fs=SAMPLE_RATE,
                butter_order=3, filter_type='highpass'):
@@ -61,10 +66,15 @@ def filter_emg(df, channels=CHANNELS, cutoff=HIGH_PASS_FREQ, fs=SAMPLE_RATE,
     for ch in channels:
         df[ch] = df.groupby('trial')[ch].transform(
             lambda s: butterworth_filter(s.to_numpy(), order=butter_order, cutoff=cutoff,
-                                         fs=fs, filter_type=filter_type)
-        )
+                                         fs=fs, filter_type=filter_type))
     return df
 
+def notch_emg(df, channels=CHANNELS, f0=60, Q=30, fs=SAMPLE_RATE):
+    df = df.copy()
+    for ch in channels:
+        df[ch] = df.groupby('trial')[ch].transform(
+            lambda s: notch_filter(s.to_numpy(), f0=f0, Q=Q, fs=fs))
+    return df
 # ===== feature extraction =========
 
 def channel_cols(ch):
@@ -109,13 +119,15 @@ def channel_features(s, prefix):
 
 
 def get_feature_df(df, read_trials=range(1, 9), classes=range(0, 5), filter=True,
-                   order=3, fs=SAMPLE_RATE, hpf=HIGH_PASS_FREQ, lpf=LOW_PASS_FREQ):
+                   order=3, fs=SAMPLE_RATE, hpf=HIGH_PASS_FREQ, lpf=LOW_PASS_FREQ,
+                   notch_f=60, notch_Q=30):
     df = df.copy()
     for raw, ch in zip(RAW_COLS, CHANNELS):
         df[ch] = adc_to_volts(df[raw])
     if filter:
         df = filter_emg(df, cutoff=lpf, fs=fs, butter_order=order, filter_type='lowpass')
         df = filter_emg(df, cutoff=hpf, fs=fs, butter_order=order, filter_type='highpass')
+        df = notch_emg(df, f0=notch_f, Q=notch_Q, fs=fs)
     df = df[df['trial'].isin(read_trials)] # if ignoring select trials or classes
     df = df[df['class'].isin(classes)]
 

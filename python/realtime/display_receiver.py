@@ -6,13 +6,15 @@ import time
 import protocol
 from protocol import Prediction, Status, DeviceState
 
-MODEL_DIR = os.path.join('..', '..', 'models', 'v4')
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+MODEL_DIR = os.path.join(PROJECT_ROOT, 'models', 'v5')
 CLASS_MAPPING_PATH = os.path.join(MODEL_DIR, 'class_mapping.json')
 
 GESTURE_DISPLAY_MAPPING = {
     "rest": "Rest",
     "open_hand": "Open hand",
-    "pinch": "Pinch",
+    "fist": "Fist",
+    "three": "Three",
     "chaka": "Chaka",
 }
 
@@ -70,7 +72,7 @@ def main():
                     show("Error", f"code {pkt.error}") # error cases to be added
         elif (isinstance(pkt, protocol.Prediction)):
             gesture_name = gesture_name_for(pkt.gesture_id)
-            show(gesture_name, f'{pkt.confidence:.0%} confident')
+            show(gesture_name, "")
 
     def poll():
         global last_packet_time

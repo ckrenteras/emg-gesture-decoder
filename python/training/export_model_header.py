@@ -1,4 +1,5 @@
-"""teensy firmware can't read the .json or .npy files at runtime. This file exists to convert those
+"""
+teensy can't read the .json or .npy files at runtime. This file exists to convert those
 to a .h file that can be used in realtime
 """
 import json
@@ -7,8 +8,9 @@ import os
 import numpy as np
 
 MODEL_VERSION = "v5"
-MODEL_DIR = os.path.join("..", "..", "models", MODEL_VERSION)
-HEADER_PATH = os.path.join("..", "..", "firmware", "src", "host", "model_params.h")
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+MODEL_DIR = os.path.join(PROJECT_ROOT, "models", MODEL_VERSION)
+HEADER_PATH = os.path.join(PROJECT_ROOT, "firmware", "src", "host", "model_params.h")
 
 
 def load_model_files(model_dir):

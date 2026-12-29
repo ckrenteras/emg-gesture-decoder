@@ -9,7 +9,7 @@ std::vector<std::vector<float>> get_live_centroids(std::vector<std::vector<std::
 
 std::vector<float> apply_baseline_calibration(const std::vector<float>& features,
     const std::vector<float>& rest_median, const std::vector<float>& rest_mad,
-    float clip = 32.0f, float eps = 1e-8f);
+    float clip = 500.0f, float eps = 1e-8f);
 
 // 3rd order Butterworth (one biquad + one first order section), same response as
 // scipy's butter(N=3, ...). Run continuously one sample at a time so the state
@@ -31,4 +31,14 @@ public:
     float process(float x0);
 
     void reset();
+};
+
+// same response as scipy's iirnotch(f0, Q, fs)
+class NotchFilter {
+private:
+    float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
+    float x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+public:
+    void configure(float f0, float Q, float sample_rate);
+    float process(float x0);
 };

@@ -18,6 +18,7 @@ import tkinter as tk
 
 SERIAL_PORT = "/dev/cu.usbmodem202636001"
 BAUD_RATE = 115200
+
 MODEL_DIR = os.path.join('..', '..', 'models', 'v4')
 FEATURE_COL_PATH = os.path.join(MODEL_DIR, 'feature_columns.json')
 CLASS_MAPPING_PATH = os.path.join(MODEL_DIR, 'class_mapping.json')
