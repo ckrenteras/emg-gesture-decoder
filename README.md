@@ -172,7 +172,11 @@ results/                Current evaluation results
 
 ## References 
 [1] A. Toro-Ossaba, J. Jaramillo-Tigreros, J. C. Tejada, A. Peña, A. López-González, and R. A. Castanho, “LSTM Recurrent Neural Network for Hand Gesture Recognition Using EMG Signals,” Applied Sciences, vol. 12, no. 19, p. 9700, Jan. 2022, doi: 10.3390/app12199700.
+
 [2] T. Tanaka, I. Nambu, Y. Maruyama, and Y. Wada, “Sliding-Window Normalization to Improve the Performance of Machine-Learning Models for Real-Time Motion Prediction Using Electromyography,” May 19, 2022. doi: 10.3390/s22135005.
+
 [3] M. F. Wahid, R. Tafreshi, and R. Langari, “A Multi-Window Majority Voting Strategy to Improve Hand Gesture Recognition Accuracies Using Electromyography Signal,” IEEE Transactions on Neural Systems and Rehabilitation Engineering, vol. 28, no. 2, pp. 427–436, Feb. 2020, doi: 10.1109/tnsre.2019.2961706.
+
 [4] F. Qiu, X. Liu, and X. Ye, “Influence of Electrode Placement on the Recognition of Different Gesture Categories Using High-Density sEMG,” Frontiers in Neuroscience, vol. 19, Dec. 2025, doi: 10.3389/fnins.2025.1750792.
+
 [5] X. Li, Y. Wang, and J. Yang, “Design and Implementation of Cascade IIR Notch Filters for Narrow-Band Interferences Suppression,” JOURNAL OF ELECTRONIC MEASUREMENT AND INSTRUMENT, vol. 27, no. 6, pp. 492–497, Feb. 2014, doi: 10.3724/sp.j.1187.2013.00492.
