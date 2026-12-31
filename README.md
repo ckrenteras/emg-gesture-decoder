@@ -55,10 +55,13 @@ As shown in the above figure, rest is classified perfectly, offline, by the mode
 | Part | Purpose |
 |---|---|
 | Teensy 4.1 | Sampling and inference |
-| TODO: EMG sensor model x2 | Signal acquisition |
-| TODO: WiFi module model | WiFi access point |
-| ESP32-C3 and 5 servos | Servo hand (in progress) |
-| TODO: battery or power bank | Power |
+| MyoWare 2.0 Muscle Sensor x2 | Signal acquisition |
+| MyoWare 2.0 Cable Shield x2 | Signal acquisition (connect sensor to EMG pads) |
+| MyoWare 2.0 Power Shield x2 | Power EMG sensors |
+| Electrode Pad Sensor Cable 3 Connector x2 | Connect sensor to reference and bipolar EMG pads |
+| Adafruit AirLift – ESP32 WiFi Co-Processor Breakout Board | WiFi access point |
+| ESP32-C3 | Servo hand (in progress) |
+| MG90S 9G Micro Servo Motor | Servo hand movement (in-progress) |
 
 | Teensy pin | Connection |
 |---|---|
@@ -122,7 +125,7 @@ python python/training/export_model_header.py
 
 ## Wireless servo hand (in progress)
 
-An ESP32-C3 joins the Teensy's WiFi network, receives gesture predictions over UDP, and drives five servos (one per finger) to mirror the decoded gesture. If it stops hearing from the Teensy for 3 seconds, the hand returns to rest.
+An ESP32-C3 joins the Teensy's WiFi network, receives gesture predictions over UDP, and drives five servos (one per finger) to mirror the decoded gesture. If it stops hearing from the Teensy for at least 3 seconds, the hand returns to rest.
 
 **Status:** firmware written; not yet tested on hardware.
 
@@ -151,7 +154,7 @@ results/                Current evaluation results
 - Accuracy is measured offline, not during live use
 - Offline normalization uses all of a held-out trial's rest data, so scores may be slightly optimistic
 - End-to-end latency has not been measured
-- TODO: anything else you've noticed in live use
+- Real time prediciton jitter still occurs when moving between gestures, and hand gestures and ambiguous given the set of known gestures
 
 ## Next steps
 
@@ -161,5 +164,15 @@ results/                Current evaluation results
 
 ## Acknowledgments
 
-- Early models used TODO: dataset name, citation and link
-- TODO: people, labs or courses
+- Early models used data from Toro-Ossaba et al., 2022 (1).
+- Sliding windowing and normalization inspired by Wahid et al., 2020 (3) and Tanaka et al., 2022 (2).
+- Pre-processing inspired by Tanaka et al., 2022 (2), Li et al., 2014 (5), and Toro-Ossaba et al., 2022 (1).
+- EMG placement inspired by Qiu et al., 2025 (4).
+
+
+## References 
+[1] A. Toro-Ossaba, J. Jaramillo-Tigreros, J. C. Tejada, A. Peña, A. López-González, and R. A. Castanho, “LSTM Recurrent Neural Network for Hand Gesture Recognition Using EMG Signals,” Applied Sciences, vol. 12, no. 19, p. 9700, Jan. 2022, doi: 10.3390/app12199700.
+[2] T. Tanaka, I. Nambu, Y. Maruyama, and Y. Wada, “Sliding-Window Normalization to Improve the Performance of Machine-Learning Models for Real-Time Motion Prediction Using Electromyography,” May 19, 2022. doi: 10.3390/s22135005.
+[3] M. F. Wahid, R. Tafreshi, and R. Langari, “A Multi-Window Majority Voting Strategy to Improve Hand Gesture Recognition Accuracies Using Electromyography Signal,” IEEE Transactions on Neural Systems and Rehabilitation Engineering, vol. 28, no. 2, pp. 427–436, Feb. 2020, doi: 10.1109/tnsre.2019.2961706.
+[4] F. Qiu, X. Liu, and X. Ye, “Influence of Electrode Placement on the Recognition of Different Gesture Categories Using High-Density sEMG,” Frontiers in Neuroscience, vol. 19, Dec. 2025, doi: 10.3389/fnins.2025.1750792.
+[5] X. Li, Y. Wang, and J. Yang, “Design and Implementation of Cascade IIR Notch Filters for Narrow-Band Interferences Suppression,” JOURNAL OF ELECTRONIC MEASUREMENT AND INSTRUMENT, vol. 27, no. 6, pp. 492–497, Feb. 2014, doi: 10.3724/sp.j.1187.2013.00492.
