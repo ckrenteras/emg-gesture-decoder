@@ -1,9 +1,20 @@
 #pragma once
 #include <stdint.h>
+#include <WiFi.h>
 
 const uint16_t UDP_PORT = 4210;
 static constexpr unsigned long CLIENT_TIMEOUT_MS = 3000; //drop client if unresponsive 3s
+static constexpr unsigned long HOST_TIMEOUT_MS = 3000;
+static constexpr unsigned long CLIENT_CHECK_MS = 1000;
 static const char* AP_SSID = "emg_wifi";
+static constexpr const char *HOST_IP_STR = "192.168.4.1";
+inline const IPAddress HOST_IP(192, 168, 4, 1);
+
+const int THUMB_PIN = 6; 
+const int INDEX_PIN = 7; 
+const int MIDDLE_PIN = 8; 
+const int RING_PIN = 9;
+const int PINKIE_PIN = 10;  
 
 enum PacketType : uint8_t {
     PKT_CHECK = 0, // client sends check-in to host ~once per second so we don't drop functioning connections

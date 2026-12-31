@@ -24,7 +24,7 @@ static uint16_t tx_seq = 0;
 
 static bool start_access_point(const char *ssid, const char *password)
 {
-    WiFi.config(IPAddress(192, 168, 77, 1)); 
+    WiFi.config(HOST_IP); 
     int status = WiFi.beginAP(ssid, password);
     return status == WL_AP_LISTENING || status == WL_AP_CONNECTED;
 }

@@ -7,11 +7,12 @@
 #include "calibration.h"
 #include "pred.h"
 #include "wifi.h"
+#include "protocol.h"
 
 // ====== settings =====
 
-const size_t   REST_CALIBRATION_WINDOWS = 49; // ~5 s
-const size_t   GESTURE_CALIBRATION_WINDOWS = 46;  // ~4.5 s per active gesture
+const size_t REST_CALIBRATION_WINDOWS = 49; // ~5 s
+const size_t GESTURE_CALIBRATION_WINDOWS = 46;  // ~4.5 s per active gesture
 const uint32_t COUNTDOWN_SECONDS = 3;
 const uint32_t STATUS_INTERVAL_MS = 1000; // avoid timeout during calibration
 const uint32_t POLL_INTERVAL_MS  = 50; // how often to check for client check-ins
@@ -57,7 +58,9 @@ size_t recent_head = 0;
 // === misc helpers ===
 size_t column_for(int class_id) { 
     for (int i = 0; i < MODEL_NUM_CLASSES; i++) {
-        if (MODEL_CLASS_IDS[i] == class_id) return i;
+        if (MODEL_CLASS_IDS[i] == class_id) {
+            return i;
+        }
     }
     return 0;
 }
@@ -69,7 +72,9 @@ void collect_into(std::vector<std::vector<float>>& dest, const std::vector<float
 }
 
 void clear_step_samples() {
-    for (auto& f : step_samples) f.clear();
+    for (auto& f : step_samples) {
+        f.clear();
+    }
 }
 
 void enter(State s) {

@@ -4,7 +4,7 @@ import socket
 import tkinter as tk
 import time
 import protocol
-from protocol import Prediction, Status, DeviceState
+from protocol import DeviceState
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODEL_DIR = os.path.join(PROJECT_ROOT, 'models', 'v5')
