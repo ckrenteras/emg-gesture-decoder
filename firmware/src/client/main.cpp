@@ -12,12 +12,12 @@ enum State {
 State state = WAIT_CONNECT;
 Digits hand;
 WiFiUDP udp;
-PredictionPacket prediction_pkt;
-StatusPacket status_pkt;
-uint32_t last_check_ms = 0;
-gesture current_gesture = REST;
+PredictionPacket predictionPkt;
+StatusPacket statusPkt;
+uint32_t lastCheckMs = 0;
+gesture currentGesture = REST;
 
-void attach_servo(Servo &servo, int pin) {
+void attachServo(Servo &servo, int pin) {
     servo.setPeriodHertz(50);
     servo.attach(pin, 500, 2400); // confirm PWM and freq values for servos
 }
@@ -25,33 +25,33 @@ void attach_servo(Servo &servo, int pin) {
           
 void setup() {
     Serial.begin(115200);
-    attach_servo(hand.thumb, THUMB_PIN);
-    attach_servo(hand.index, INDEX_PIN);
-    attach_servo(hand.middle, MIDDLE_PIN);
-    attach_servo(hand.ring, RING_PIN);
-    attach_servo(hand.pinkie, PINKIE_PIN);
-    make_gesture(REST, hand);
-    while (!start_client_network(AP_SSID, AP_PASSWORD, udp, UDP_PORT)) {
+    attachServo(hand.thumb, THUMB_PIN);
+    attachServo(hand.index, INDEX_PIN);
+    attachServo(hand.middle, MIDDLE_PIN);
+    attachServo(hand.ring, RING_PIN);
+    attachServo(hand.pinkie, PINKIE_PIN);
+    makeGesture(REST, hand);
+    while (!startClientNetwork(AP_SSID, AP_PASSWORD, udp, UDP_PORT)) {
         Serial.println("Retrying connect...");
     }
 }
 
 void loop() {
-    if ((millis() - last_check_ms) >= CLIENT_CHECK_MS) {
-        last_check_ms = millis();
-        send_client_check(udp);
+    if ((millis() - lastCheckMs) >= CLIENT_CHECK_MS) {
+        lastCheckMs = millis();
+        sendClientCheck(udp);
     }
 
-    bool got_prediction = false;
-    int pkt_type;
-    while ((pkt_type = poll_packet(udp, status_pkt, prediction_pkt)) != 0) {
-        if (pkt_type == PKT_PREDICT) got_prediction = true;
+    bool gotPrediction = false;
+    int pktType;
+    while ((pktType = pollPacket(udp, statusPkt, predictionPkt)) != 0) {
+        if (pktType == PKT_PREDICT) gotPrediction = true;
     }
 
-    if (is_host_timed_out()) {
-        set_gesture(REST, current_gesture, hand);
+    if (isHostTimedOut()) {
+        setGesture(REST, currentGesture, hand);
     } 
-    else if (got_prediction) {
-        set_gesture(static_cast<gesture>(prediction_pkt.gesture_id), current_gesture, hand);
+    else if (gotPrediction) {
+        setGesture(static_cast<gesture>(predictionPkt.gestureId), currentGesture, hand);
     }
 }

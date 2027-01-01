@@ -9,7 +9,7 @@
 const float MAD_NORMAL_SCALE = 1.482602218505602f;
 
 // numpy/pandas style median averages the middle two for an even count
-static float median_of(std::vector<float> v) {
+static float medianOf(std::vector<float> v) {
     size_t n = v.size();
     auto mid = v.begin() + n / 2;
     std::nth_element(v.begin(), mid, v.end());
@@ -20,44 +20,44 @@ static float median_of(std::vector<float> v) {
     return median;
 }
 
-std::vector<std::vector<float>> get_rest_stats(std::vector<std::vector<float>> features, size_t num_features, size_t num_samples) {
-    std::vector<std::vector<float>> rest_stats(3, std::vector<float>(num_features));
-    for (size_t i = 0; i < num_features; i++) {
+std::vector<std::vector<float>> getRestStats(std::vector<std::vector<float>> features, size_t numFeatures, size_t numSamples) {
+    std::vector<std::vector<float>> restStats(3, std::vector<float>(numFeatures));
+    for (size_t i = 0; i < numFeatures; i++) {
         const std::vector<float>& feature = features[i];
-        float median = median_of(feature);
-        rest_stats[0][i] = median;
+        float median = medianOf(feature);
+        restStats[0][i] = median;
 
-        std::vector<float> devs(num_samples);
+        std::vector<float> devs(numSamples);
         std::transform(feature.begin(), feature.end(), devs.begin(), [median](float x) {
             return std::abs(x - median);
         });
-        rest_stats[1][i] = median_of(devs) * MAD_NORMAL_SCALE;
+        restStats[1][i] = medianOf(devs) * MAD_NORMAL_SCALE;
 
-        float mean = std::accumulate(feature.begin(), feature.end(), 0.0f) / num_samples;
-        rest_stats[2][i] = mean;
+        float mean = std::accumulate(feature.begin(), feature.end(), 0.0f) / numSamples;
+        restStats[2][i] = mean;
     }
 
-    return rest_stats;
+    return restStats;
 }
 
-std::vector<std::vector<float>> get_live_centroids(std::vector<std::vector<std::vector<float>>> feature_by_class, size_t num_features, 
-    size_t num_samples, size_t num_classes) {
-    std::vector<std::vector<float>> centroids(num_classes, std::vector<float>(num_features));
-    for (size_t i = 0; i < num_classes; i++) {
-        for (size_t j = 0; j < num_features; j++) {
-            centroids[i][j] = std::accumulate(feature_by_class[i][j].begin(), feature_by_class[i][j].end(), 0.0f) / num_samples;
+std::vector<std::vector<float>> getLiveCentroids(std::vector<std::vector<std::vector<float>>> featureByClass, size_t numFeatures, 
+    size_t numSamples, size_t numClasses) {
+    std::vector<std::vector<float>> centroids(numClasses, std::vector<float>(numFeatures));
+    for (size_t i = 0; i < numClasses; i++) {
+        for (size_t j = 0; j < numFeatures; j++) {
+            centroids[i][j] = std::accumulate(featureByClass[i][j].begin(), featureByClass[i][j].end(), 0.0f) / numSamples;
         }
     }
 
     return centroids;
 }
 
-std::vector<float> apply_baseline_calibration(const std::vector<float>& features,
-    const std::vector<float>& rest_median, const std::vector<float>& rest_mad,
+std::vector<float> applyBaselineCalibration(const std::vector<float>& features,
+    const std::vector<float>& restMedian, const std::vector<float>& restMad,
     float clip, float eps) {
     std::vector<float> calibrated(features.size());
     for (size_t i = 0; i < features.size(); i++) {
-        float z = (features[i] - rest_median[i]) / (rest_mad[i] + eps);
+        float z = (features[i] - restMedian[i]) / (restMad[i] + eps);
         calibrated[i] = std::max(-clip, std::min(clip, z));
     }
     return calibrated;
@@ -69,10 +69,10 @@ ButterworthFilter::ButterworthFilter()
     reset();
 }
 
-void ButterworthFilter::configure(FilterType type, float cutoff_freq, float sample_rate) {
+void ButterworthFilter::configure(FilterType type, float cutoffFreq, float sampleRate) {
     // analog prototype (s + 1)(s^2 + s + 1), bilinear transform with prewarping
     const float pi = 3.1415926535f;
-    float K = std::tan((pi * cutoff_freq) / sample_rate);
+    float K = std::tan((pi * cutoffFreq) / sampleRate);
     float K2 = K * K;
 
     const float Q = 1.0f; // the 2nd order factor of a 3rd order Butterworth
@@ -127,9 +127,9 @@ void ButterworthFilter::reset() {
     w1 = 0;
 }
 
-void NotchFilter::configure(float f0, float Q, float sample_rate) {
+void NotchFilter::configure(float f0, float Q, float sampleRate) {
     const float pi = 3.1415926535f;
-    float w0 = 2.0f * pi * f0 / sample_rate;
+    float w0 = 2.0f * pi * f0 / sampleRate;
     float gain = 1.0f / (1.0f + std::tan(w0 / Q / 2.0f));
     b0 = gain;
     b1 = -2.0f * gain * std::cos(w0);

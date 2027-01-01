@@ -15,8 +15,8 @@ GESTURE_TRIALS = {
     'shaka': range(1, 16),
 }
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DATA_DIR_PATH = os.path.join(PROJECT_ROOT, 'data', 'my_data', 'subject_one', 'individual_files')
-COMBINED_CSV_PATH = os.path.join(PROJECT_ROOT, 'data', 'my_data', 'subject_one', 'combined_subject_one_2ch.csv')
+DATA_DIR_PATH = os.path.join(PROJECT_ROOT, 'data', 'my-data', 'subject_one', 'individual_files')
+COMBINED_CSV_PATH = os.path.join(PROJECT_ROOT, 'data', 'my-data', 'subject_one', 'combined_subject_one_2ch.csv')
 
 os.makedirs(os.path.dirname(DATA_DIR_PATH), exist_ok=True)
 def get_csv_paths(root_path=DATA_DIR_PATH, subjects=[1], gesture_trials=GESTURE_TRIALS, suffix=FILE_SUFFIX):

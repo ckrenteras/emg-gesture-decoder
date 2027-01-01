@@ -15,7 +15,7 @@ ARM = 'left'
 # 'c' = single channel recordings, 'd' = two channel (adc1, adc2)
 FILE_SUFFIX = 'd'
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUTPUT_PATH = os.path.join(PROJECT_ROOT, 'data', 'my_data', 'subject_one', 'individual_files', f'{GESTURE}_subject_{SUBJECT}_{ARM}_trial_{TRIAL:02d}{FILE_SUFFIX}.csv')
+OUTPUT_PATH = os.path.join(PROJECT_ROOT, 'data', 'my-data', 'subject_one', 'individual_files', f'{GESTURE}_subject_{SUBJECT}_{ARM}_trial_{TRIAL:02d}{FILE_SUFFIX}.csv')
 
 if os.path.exists(OUTPUT_PATH):
     raise FileExistsError(f'{OUTPUT_PATH} already exists. Change TRIAL or delete the file first')

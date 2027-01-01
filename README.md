@@ -146,7 +146,7 @@ python/realtime/        Data logger and live display
 python/training/        Training, evaluation and model export
 python/analysis/        Data merging and plots
 models/                 Trained models (v5 is current)
-results/                Current evaluation results
+results/my-data/        Evaluation results (two-channel is current, single-channel is earlier)
 ```
 
 ## Limitations

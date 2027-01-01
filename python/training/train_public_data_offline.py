@@ -9,7 +9,7 @@ from scipy.signal import butter, sosfilt
 
 
 DATA_PATH = csv_path = os.path.join("..", "..", "data", "EMG-data.csv")
-RESULTS_PATH = os.path.join('..', 'results', 'public_dataset')
+RESULTS_PATH = os.path.join('..', '..', 'results', 'public-dataset')
 
 # ====== dataset consts =======
 SUBJECT_ROWS = [99980, 103636, 111012, 105175, 100859, 99670, 102134, 100225]

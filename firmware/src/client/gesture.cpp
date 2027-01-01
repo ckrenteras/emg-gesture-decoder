@@ -1,7 +1,7 @@
 #include <ESP32Servo.h>
 #include "gesture.h"
 
-static void move_to(const handPosition &target, Digits &hand) {
+static void moveTo(const handPosition &target, Digits &hand) {
     hand.thumb.write(REST_POS.thumb);   // clear the fingers
     delay(MOVE_DELAY_MS);
     hand.index.write(target.index);
@@ -12,21 +12,21 @@ static void move_to(const handPosition &target, Digits &hand) {
     hand.thumb.write(target.thumb);
 }
 
-void make_gesture(gesture g, Digits &hand) {
+void makeGesture(gesture g, Digits &hand) {
     switch (g) {
-        case REST: move_to(REST_POS, hand); break;
-        case OPEN_HAND: move_to(OPEN_HAND_POS, hand); break;
-        case FIST: move_to(FIST_POS, hand); break;
-        case THREE: move_to(THREE_POS, hand); break;
-        case SHAKA: move_to(SHAKA_POS, hand); break;
+        case REST: moveTo(REST_POS, hand); break;
+        case OPEN_HAND: moveTo(OPEN_HAND_POS, hand); break;
+        case FIST: moveTo(FIST_POS, hand); break;
+        case THREE: moveTo(THREE_POS, hand); break;
+        case SHAKA: moveTo(SHAKA_POS, hand); break;
         default: break; // unknown ID: dont move
     }
 }
 
-void set_gesture(gesture next_g, gesture &current_g, Digits &hand) {
-    if (next_g == current_g)  { 
+void setGesture(gesture nextG, gesture &currentG, Digits &hand) {
+    if (nextG == currentG)  { 
         return;
     }
-    make_gesture(next_g, hand);
-    current_g = next_g;
+    makeGesture(nextG, hand);
+    currentG = nextG;
 }

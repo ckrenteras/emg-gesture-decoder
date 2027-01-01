@@ -29,7 +29,7 @@ struct __attribute__((packed)) PacketHeader {
 
 struct __attribute__((packed)) PredictionPacket {
     PacketHeader header;
-    uint8_t gesture_id;
+    uint8_t gestureId;
     uint8_t confidence;
 };  // 5 Bytes
 
@@ -53,7 +53,7 @@ enum ErrorCode : uint8_t {
 struct __attribute__((packed)) StatusPacket {
     PacketHeader header;
     uint8_t state;
-    uint8_t gesture_id;
+    uint8_t gestureId;
     uint8_t countdown;
     uint8_t error;
 };  // 7 Bytes

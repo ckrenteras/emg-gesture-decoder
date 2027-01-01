@@ -8,8 +8,8 @@ from scipy.stats import median_abs_deviation
 import sklearn.metrics as metrics
 import json
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DATA_PATH = csv_path = os.path.join(PROJECT_ROOT, "data", 'my_data', 'subject_one', "combined_subject_one_2ch.csv")
-RESULTS_PATH = os.path.join(PROJECT_ROOT, 'results', 'my_data')
+DATA_PATH = csv_path = os.path.join(PROJECT_ROOT, "data", 'my-data', 'subject_one', "combined_subject_one_2ch.csv")
+RESULTS_PATH = os.path.join(PROJECT_ROOT, 'results', 'my-data', 'two-channel')
 MODEL_PATH = os.path.join(PROJECT_ROOT, "models", "v5")
 
 # ======= pre processing consts =====

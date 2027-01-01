@@ -25,60 +25,60 @@ const float VREF = 3.7;
 
 
 // features
-float adc_to_volts(float adc, float vref, float bits);
+float adcToVolts(float adc, float vref, float bits);
 
-float rms(std::vector<float> v, size_t v_size);
-float wfl(std::vector<float> v, size_t v_size);
-float std_dev(std::vector<float> v, size_t v_size);
-float mean_abs_val(std::vector<float> v, size_t v_size);
-float min_abs_val(std::vector<float> v, size_t v_size);
-float max_abs_val(std::vector<float> v, size_t v_size);
+float rms(std::vector<float> v, size_t vSize);
+float wfl(std::vector<float> v, size_t vSize);
+float stdDev(std::vector<float> v, size_t vSize);
+float meanAbsVal(std::vector<float> v, size_t vSize);
+float minAbsVal(std::vector<float> v, size_t vSize);
+float maxAbsVal(std::vector<float> v, size_t vSize);
 
-float zc(std::vector<float> v, size_t v_size, float prev_sample);
+float zc(std::vector<float> v, size_t vSize, float prevSample);
 
-std::vector<float> power_spectrum(const std::vector<float>& v, size_t v_size,
-    const std::vector<float>& cos_table, const std::vector<float>& sin_table);
+std::vector<float> powerSpectrum(const std::vector<float>& v, size_t vSize,
+    const std::vector<float>& cosTable, const std::vector<float>& sinTable);
 
-float mean_freq(std::vector<float> freqs, std::vector<float> power, size_t num_bins);
+float meanFreq(std::vector<float> freqs, std::vector<float> power, size_t numBins);
 
-float median_freq(std::vector<float> freqs, std::vector<float> power, size_t num_bins);
+float medianFreq(std::vector<float> freqs, std::vector<float> power, size_t numBins);
 
-float ssc(std::vector<float> v, size_t v_size);
+float ssc(std::vector<float> v, size_t vSize);
 
-float wamp(std::vector<float> v, size_t v_size, float wamp_thresh);
+float wamp(std::vector<float> v, size_t vSize, float wampThresh);
 
 class RealtimeFeatureExtractor {
 private:
-    size_t window_size;
-    size_t step_size;
-    size_t history_len; // window + the one sample before it (for zero crossings)
+    size_t windowSize;
+    size_t stepSize;
+    size_t historyLen; // window + the one sample before it (for zero crossings)
     std::vector<float> buffer;
-    size_t write_head = 0;
+    size_t writeHead = 0;
     float vref;
     float bits;
     float thresh;
     std::vector<float> features;
-    size_t num_new_samples = 0;
-    bool pushed_first_window = false;
+    size_t numNewSamples = 0;
+    bool pushedFirstWindow = false;
     std::vector<float> freqs;
-    std::vector<float> cos_table;
-    std::vector<float> sin_table;
+    std::vector<float> cosTable;
+    std::vector<float> sinTable;
     ButterworthFilter lowpass;
     ButterworthFilter highpass;
     NotchFilter notch;
-    bool has_new_features = false;
+    bool hasNewFeatures = false;
 public:
-    RealtimeFeatureExtractor(size_t window_sz, size_t overlap, float ref_v, float num_bits, float wamp_threshold);
-    const std::vector<float>& get_features() const;
-    bool features_ready() const;
+    RealtimeFeatureExtractor(size_t windowSz, size_t overlap, float refV, float numBits, float wampThreshold);
+    const std::vector<float>& getFeatures() const;
+    bool featuresReady() const;
     // converts + filters one raw ADC sample; returns true when it completed a window
-    bool push_sample(float adc);
-    void clear_features_ready();
+    bool pushSample(float adc);
+    void clearFeaturesReady();
     // restart windowing from scratch (filter state is kept, like pred_realtime.py)
-    void reset_windows();
+    void resetWindows();
 private:
-    void extract_window();
-    void process_features(const std::vector<float>& window, float prev_sample);
+    void extractWindow();
+    void processFeatures(const std::vector<float>& window, float prevSample);
 };
 
 
@@ -87,14 +87,14 @@ private:
 class MultiChannelExtractor {
 private:
     std::vector<RealtimeFeatureExtractor> channels;
-    std::vector<float> combined_features; // channel-major: ch1's features then ch2's, matching FEATURE_COLS
+    std::vector<float> combinedFeatures; // channel-major: ch1's features then ch2's, matching FEATURE_COLS
     bool ready = false;
 public:
     MultiChannelExtractor();
     // one raw ADC reading per channel, returns true when it completed a window
-    bool push_sample(const uint16_t* adc);
-    const std::vector<float>& get_features() const;
-    bool features_ready() const;
-    void clear_features_ready();
-    void reset_windows();
+    bool pushSample(const uint16_t* adc);
+    const std::vector<float>& getFeatures() const;
+    bool featuresReady() const;
+    void clearFeaturesReady();
+    void resetWindows();
 };

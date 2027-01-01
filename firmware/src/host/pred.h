@@ -6,11 +6,11 @@
 
 using namespace Eigen;
 
-struct lda_model {
-    std::vector<int> class_labels;
+struct LdaModel {
+    std::vector<int> classLabels;
     std::vector<float> priors;
-    int num_classes;
-    MatrixXd inv_cov;
+    int numClasses;
+    MatrixXd invCov;
     MatrixXd centroids;
 };
 
@@ -19,8 +19,8 @@ struct LdaResult {
     double confidence;
 };
 
-LdaResult predict(const VectorXd& x, const lda_model& model);
+LdaResult predict(const VectorXd& x, const LdaModel& model);
 
 // Fills model from the parameters in model_params.h plus the live-calibrated
 // centroids (one column per class, in MODEL_CLASS_IDS order)
-void load_lda_model(lda_model& model, const MatrixXd& centroids);
+void loadLdaModel(LdaModel& model, const MatrixXd& centroids);

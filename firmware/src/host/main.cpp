@@ -35,181 +35,181 @@ enum State {
 
 State state = WAIT_CONNECT;
 
-uint32_t state_start_ms = 0;
-uint32_t last_status_ms = 0;
-uint32_t last_poll_ms = 0;
-size_t windows_to_skip = 0;
+uint32_t stateStartMs = 0;
+uint32_t lastStatusMs = 0;
+uint32_t lastPollMs = 0;
+size_t windowsToSkip = 0;
 
 // ===== calibration ======
 
-std::vector<int> calib_order; // [rest_id, gesture ids...], order of gestures for calibratioin
-size_t step = 0; // index into calib_order, 0 = rest
-std::vector<std::vector<float>> step_samples(NUM_FEATURES); // [feature][window], reused each step
+std::vector<int> calibOrder; // [restId, gesture ids...], order of gestures for calibratioin
+size_t step = 0; // index into calibOrder, 0 = rest
+std::vector<std::vector<float>> stepSamples(NUM_FEATURES); // [feature][window], reused each step
 
-std::vector<float> rest_median, rest_mad, rest_mean;
+std::vector<float> restMedian, restMad, restMean;
 MatrixXd centroids;
-lda_model model;
+LdaModel model;
 
 // ==== prediction =====
 
-std::vector<std::vector<float>> recent_windows;
-size_t recent_head = 0;
+std::vector<std::vector<float>> recentWindows;
+size_t recentHead = 0;
 
 // === misc helpers ===
-size_t column_for(int class_id) { 
+size_t columnFor(int classId) { 
     for (int i = 0; i < MODEL_NUM_CLASSES; i++) {
-        if (MODEL_CLASS_IDS[i] == class_id) {
+        if (MODEL_CLASS_IDS[i] == classId) {
             return i;
         }
     }
     return 0;
 }
 
-void collect_into(std::vector<std::vector<float>>& dest, const std::vector<float>& values) {
+void collectInto(std::vector<std::vector<float>>& dest, const std::vector<float>& values) {
     for (size_t i = 0; i < values.size(); i++) {
         dest[i].push_back(values[i]);
     }
 }
 
-void clear_step_samples() {
-    for (auto& f : step_samples) {
+void clearStepSamples() {
+    for (auto& f : stepSamples) {
         f.clear();
     }
 }
 
 void enter(State s) {
     state = s;
-    state_start_ms = millis();
-    last_status_ms = state_start_ms - STATUS_INTERVAL_MS;
+    stateStartMs = millis();
+    lastStatusMs = stateStartMs - STATUS_INTERVAL_MS;
 }
 
-void status_update(uint32_t time_now, DeviceState st, uint8_t countdown) {
-    if (time_now - last_status_ms < STATUS_INTERVAL_MS) { 
+void statusUpdate(uint32_t timeNow, DeviceState st, uint8_t countdown) {
+    if (timeNow - lastStatusMs < STATUS_INTERVAL_MS) { 
         return;
     }
-    last_status_ms = time_now;
-    send_status(st, calib_order[step], countdown, ERR_NONE);
+    lastStatusMs = timeNow;
+    sendStatus(st, calibOrder[step], countdown, ERR_NONE);
 }
 
-void start_fresh_windows() {  // drop buffered samples and the first windows after a prompt
-    flush_samples();
-    windows_to_skip = WINDOWS_TO_SKIP;
+void startFreshWindows() {  // drop buffered samples and the first windows after a prompt
+    flushSamples();
+    windowsToSkip = WINDOWS_TO_SKIP;
 }
 
 // ====== calibration steps ======
 
-void finish_step() {
-    size_t n = step_samples[0].size();
+void finishStep() {
+    size_t n = stepSamples[0].size();
     if (step == 0) {
         // rest: baseline stats for z-scoring plus rest centroid
-        auto stats = get_rest_stats(step_samples, NUM_FEATURES, n);
-        rest_median = stats[0];
-        rest_mad = stats[1];
-        rest_mean = stats[2];
-        std::vector<float> rest_center = apply_baseline_calibration(rest_mean, rest_median, rest_mad);
+        auto stats = getRestStats(stepSamples, NUM_FEATURES, n);
+        restMedian = stats[0];
+        restMad = stats[1];
+        restMean = stats[2];
+        std::vector<float> restCenter = applyBaselineCalibration(restMean, restMedian, restMad);
         for (int i = 0; i < NUM_FEATURES; i++) {
-            centroids(i, column_for(calib_order[0])) = rest_center[i]; 
+            centroids(i, columnFor(calibOrder[0])) = restCenter[i]; 
         }
     } 
     else {
         // gesture: centroid of its (already calibrated) windows
-        std::vector<std::vector<std::vector<float>>> single_class = {step_samples};
-        auto c = get_live_centroids(single_class, NUM_FEATURES, n, 1)[0];
+        std::vector<std::vector<std::vector<float>>> singleClass = {stepSamples};
+        auto c = getLiveCentroids(singleClass, NUM_FEATURES, n, 1)[0];
         for (int i = 0; i < NUM_FEATURES; i++) {
-            centroids(i, column_for(calib_order[step])) = c[i];
+            centroids(i, columnFor(calibOrder[step])) = c[i];
         }
     }
-    clear_step_samples();
+    clearStepSamples();
     step++;
 
-    if (step < calib_order.size()) {
+    if (step < calibOrder.size()) {
         enter(COUNTDOWN); // next gesture
     } 
     else {
-        load_lda_model(model, centroids); // all done
-        recent_windows.clear();
-        recent_head = 0;
-        start_fresh_windows();
-        send_status(ST_RUNNING, 0, 0, ERR_NONE);
+        loadLdaModel(model, centroids); // all done
+        recentWindows.clear();
+        recentHead = 0;
+        startFreshWindows();
+        sendStatus(ST_RUNNING, 0, 0, ERR_NONE);
         enter(RUNNING);
     }
 }
 
 // === in running ====
 
-void predict_and_send(const std::vector<float>& features) {
-    std::vector<float> calibrated = apply_baseline_calibration(features, rest_median, rest_mad);
+void predictAndSend(const std::vector<float>& features) {
+    std::vector<float> calibrated = applyBaselineCalibration(features, restMedian, restMad);
 
-    if (recent_windows.size() < NUM_WINDOWS_FOR_VOTE) {
-        recent_windows.push_back(calibrated);
+    if (recentWindows.size() < NUM_WINDOWS_FOR_VOTE) {
+        recentWindows.push_back(calibrated);
     } 
     else {
-        recent_windows[recent_head] = calibrated; // overwrite the oldest
-        recent_head = (recent_head + 1) % NUM_WINDOWS_FOR_VOTE;
+        recentWindows[recentHead] = calibrated; // overwrite the oldest
+        recentHead = (recentHead + 1) % NUM_WINDOWS_FOR_VOTE;
     }
-    if (recent_windows.size() < NUM_WINDOWS_FOR_VOTE) {
+    if (recentWindows.size() < NUM_WINDOWS_FOR_VOTE) {
         return; 
     } // not enough history yet
 
     VectorXd x = VectorXd::Zero(NUM_FEATURES);
-    for (const auto& w : recent_windows) {
+    for (const auto& w : recentWindows) {
         for (int i = 0; i < NUM_FEATURES; i++) {
             x(i) += w[i];  // explicit float->double copy, Eigen::Map can't alias floats as VectorXd
         }
     }
-    x /= static_cast<double>(recent_windows.size());
+    x /= static_cast<double>(recentWindows.size());
 
     LdaResult r = predict(x, model);
-    send_prediction(r.label, static_cast<uint8_t>(lround(r.confidence * 255)));
+    sendPrediction(r.label, static_cast<uint8_t>(lround(r.confidence * 255)));
 }
 
 // ===== fsm runer =====
 
-void update_state(uint32_t now, const std::vector<float>* window) {
+void updateState(uint32_t now, const std::vector<float>* window) {
     switch (state) {
         case WAIT_CONNECT:
-            if (has_clients())  {
+            if (hasClients())  {
                 enter(COUNTDOWN);
                 break;
             }
             break;
 
         case COUNTDOWN: {
-            if (!has_clients()) { 
+            if (!hasClients()) { 
                 enter(WAIT_CONNECT); 
                 break; 
             }
-            uint32_t elapsed_s = (now - state_start_ms) / 1000;
-            if (elapsed_s >= COUNTDOWN_SECONDS) {
-                start_fresh_windows();
+            uint32_t elapsedS = (now - stateStartMs) / 1000;
+            if (elapsedS >= COUNTDOWN_SECONDS) {
+                startFreshWindows();
                 enter(CALIBRATE);
                 break;
             } 
             else {
-                status_update(now, ST_CALIB_COUNTDOWN, COUNTDOWN_SECONDS - elapsed_s);
+                statusUpdate(now, ST_CALIB_COUNTDOWN, COUNTDOWN_SECONDS - elapsedS);
                 break;
             } 
         }
 
         case CALIBRATE: {
-            if (!has_clients()) { 
-                clear_step_samples(); 
+            if (!hasClients()) { 
+                clearStepSamples(); 
                 enter(WAIT_CONNECT); 
                 break; 
             }
-            status_update(now, ST_CALIB_HOLD, 0);
+            statusUpdate(now, ST_CALIB_HOLD, 0);
             if (window) {
-                collect_into(step_samples, step == 0 ? *window
-                             : apply_baseline_calibration(*window, rest_median, rest_mad));
+                collectInto(stepSamples, step == 0 ? *window
+                             : applyBaselineCalibration(*window, restMedian, restMad));
                 size_t needed = (step == 0) ? REST_CALIBRATION_WINDOWS : GESTURE_CALIBRATION_WINDOWS;
-                if (step_samples[0].size() >= needed) finish_step();
+                if (stepSamples[0].size() >= needed) finishStep();
             }
             break;
         }
 
         case RUNNING:
             if (window) {
-                predict_and_send(*window);
+                predictAndSend(*window);
             }
             break;
     }
@@ -218,33 +218,33 @@ void update_state(uint32_t now, const std::vector<float>* window) {
 void setup() {
     Serial.begin(115200);
 
-    calib_order.push_back(MODEL_CLASS_IDS[MODEL_REST_INDEX]); // rest first
+    calibOrder.push_back(MODEL_CLASS_IDS[MODEL_REST_INDEX]); // rest first
     for (int i = 0; i < MODEL_NUM_CLASSES; i++) {
-        if (i != MODEL_REST_INDEX) calib_order.push_back(MODEL_CLASS_IDS[i]);
+        if (i != MODEL_REST_INDEX) calibOrder.push_back(MODEL_CLASS_IDS[i]);
     }
     centroids = MatrixXd(NUM_FEATURES, MODEL_NUM_CLASSES);
     delay(2000);
-    while (!start_host_net(AP_SSID, AP_PASSWORD)) {
+    while (!startHostNet(AP_SSID, AP_PASSWORD)) {
         delay(1000); // keep trying to connect
     }
     // started after the blocking AP start so the ring buffer doesn't overflow during it
-    start_sampling();
+    startSampling();
     enter(WAIT_CONNECT);
 }
 
 void loop() {
-    read_available_samples(); // keep the ISR ring buffer drained
+    readAvailableSamples(); // keep the ISR ring buffer drained
 
     uint32_t now = millis();
-    if (now - last_poll_ms >= POLL_INTERVAL_MS) {
-        last_poll_ms = now;
-        poll_clients();
+    if (now - lastPollMs >= POLL_INTERVAL_MS) {
+        lastPollMs = now;
+        pollClients();
     }
     const std::vector<float>* window = nullptr;
-    if (extractor.features_ready()) {
-        if (windows_to_skip > 0) windows_to_skip--;
-        else window = &extractor.get_features();
+    if (extractor.featuresReady()) {
+        if (windowsToSkip > 0) windowsToSkip--;
+        else window = &extractor.getFeatures();
     }
-    update_state(now, window);
-    extractor.clear_features_ready();
+    updateState(now, window);
+    extractor.clearFeaturesReady();
 }

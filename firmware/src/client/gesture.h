@@ -41,5 +41,5 @@ enum gesture : uint8_t {
     SHAKA = 6, // for consistency give same enum as class ids
 };
 
-void make_gesture(gesture g, Digits &hand);
-void set_gesture(gesture next_g, gesture &current_g, Digits &hand);
+void makeGesture(gesture g, Digits &hand);
+void setGesture(gesture nextG, gesture &currentG, Digits &hand);

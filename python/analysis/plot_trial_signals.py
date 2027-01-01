@@ -1,10 +1,9 @@
 """Plot filtered EMG signal across a whole trial, colored by class, to visually
 compare 'clean' trials against trials suspected of having a bad rest baseline.
 One row per trial, one column per channel.
-
 Usage:
     python plot_trial_signals.py --trials 3 9
-    python plot_trial_signals.py --trials 1 3 6 7 9 --out ../results/my_data/trial_signals.png
+    python plot_trial_signals.py --trials 1 3 6 7 9 --out ../../results/my-data/two-channel/trial_signals.png
 """
 import argparse
 import os
@@ -21,7 +20,7 @@ from train_offline_models import (
 )
 
 # rest, open_hand, pinch, shaka (must use the same ids as CLASS_MAPPING)
-CLASS_COLORS = {0: "#dddddd", 1: "#a6cee3", 3: "#b2df8a", 6: "#fb9a99"}
+CLASS_COLORS = {0: "#dddddd", 1: "#a6cee3", 2: "#b2df8a", 5: "#fb9a99", 6: "#231165"}
 
 
 def build_trial_signal(df, trial):
@@ -89,7 +88,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--trials", type=int, nargs="+", default=[10, 14])
     parser.add_argument("--data-path", default=DATA_PATH)
-    parser.add_argument("--out", default=os.path.join("..", "results", "my_data", "trial_signal_comparison.png"))
+    parser.add_argument("--out", default=os.path.join("..", "..", "results", "my-data", "two-channel", "trial_signal_comparison.png"))
     args = parser.parse_args()
 
     df = pd.read_csv(args.data_path)

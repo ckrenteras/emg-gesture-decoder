@@ -1,7 +1,6 @@
 data/
 __pycache__/
-python/analysis/compare_electrode_placement.ipynb
 firmware/include/secrets.h
-firmware/PORT_NOTES.md
 .pio/
 .DS_Store
+.vscode

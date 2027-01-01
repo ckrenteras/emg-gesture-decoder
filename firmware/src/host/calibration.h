@@ -2,13 +2,13 @@
 #include <iostream>
 #include <vector>
 
-// rest_stats[0] = median, [1] = MAD (scaled like scipy's scale='normal'), [2] = mean
-std::vector<std::vector<float>> get_rest_stats(std::vector<std::vector<float>> features, size_t num_features, size_t num_samples);
-std::vector<std::vector<float>> get_live_centroids(std::vector<std::vector<std::vector<float>>> feature_by_class,
-    size_t num_features, size_t num_samples, size_t num_classes);
+// restStats[0] = median, [1] = MAD (scaled like scipy's scale='normal'), [2] = mean
+std::vector<std::vector<float>> getRestStats(std::vector<std::vector<float>> features, size_t numFeatures, size_t numSamples);
+std::vector<std::vector<float>> getLiveCentroids(std::vector<std::vector<std::vector<float>>> featureByClass,
+    size_t numFeatures, size_t numSamples, size_t numClasses);
 
-std::vector<float> apply_baseline_calibration(const std::vector<float>& features,
-    const std::vector<float>& rest_median, const std::vector<float>& rest_mad,
+std::vector<float> applyBaselineCalibration(const std::vector<float>& features,
+    const std::vector<float>& restMedian, const std::vector<float>& restMad,
     float clip = 500.0f, float eps = 1e-8f);
 
 // 3rd order Butterworth (one biquad + one first order section), same response as
@@ -27,7 +27,7 @@ public:
 
     enum FilterType { LOWPASS, HIGHPASS };
 
-    void configure(FilterType type, float cutoff_freq, float sample_rate);
+    void configure(FilterType type, float cutoffFreq, float sampleRate);
     float process(float x0);
 
     void reset();
@@ -39,6 +39,6 @@ private:
     float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
     float x1 = 0, x2 = 0, y1 = 0, y2 = 0;
 public:
-    void configure(float f0, float Q, float sample_rate);
+    void configure(float f0, float Q, float sampleRate);
     float process(float x0);
 };

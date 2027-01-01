@@ -8,8 +8,8 @@ from train_offline_models import (
     train_lda, evaluate_lda_recalibrated
 )
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RESULTS_PATH = os.path.join(PROJECT_ROOT, 'results', 'my_data')
-CONFUSION_PATH = os.path.join(PROJECT_ROOT, 'results', 'my_data', 'loto_confusion_matrix')
+RESULTS_PATH = os.path.join(PROJECT_ROOT, 'results', 'my-data', 'two-channel')
+CONFUSION_PATH = os.path.join(PROJECT_ROOT, 'results', 'my-data', 'two-channel', 'loto_confusion_matrix')
 
 TRAINERS = {'lda': train_lda}
 
