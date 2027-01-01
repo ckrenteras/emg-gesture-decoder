@@ -6,11 +6,7 @@ Real-time hand gesture decoding from two channels of forearm EMG, running entire
 
 This project infers hand gestures from forearm muscle activity alone, with no camera or motion sensors. EMG is filtered, normalized with a short per-session calibration, and classified on-device by an LDA model. The next step is a 3D-printed servo hand that mirrors the decoded gesture, as a simplified model of a prosthetic hand.
 
-![Demo](docs/media/gesture_decoder_demo.mp4)
-
-This project implements a real-time hand gesture decoder using two channels of EMG data from the user's forearm--inferring hand gestures from a defined set without direct knowledge of hand positioning or muscle activation. EMG data is pre-processed using butterworth and notch filtering and is normalized using per-session calibration before being decoded using an LDA model ported to Teensy 4.1. Future work will integrate remote WiFi connection to stream results to a 3D printed, model hand, controlled by Servos with an ESP32-C3, serving as a simplified model prosthetic hand.
-
-**Gestures:** rest, open hand, fist, three, chaka
+**Gestures:** rest, open hand, fist, three, shaka
 
 ## System overview
 
@@ -36,7 +32,7 @@ Offline, per-window accuracy on one subject. In each held-out trial, the first 4
 
 ![Confusion matrix](docs/media/emg_confusion_matrix.png)
 
-Rest, open hand, and chaka are identified almost perfectly (100%, 99.5%, and 98.4%). Fist is the weak point: 29.2% of fist windows are classified as chaka, likely because both gestures curl the middle three fingers. Three is mistaken for open hand in 6.0% of windows. The fixed split scores lower because it includes the three hardest trials (7, 10, and 13).
+Rest, open hand, and shaka are identified almost perfectly (100%, 99.5%, and 98.4%). Fist is the weak point: 29.2% of fist windows are classified as shaka, likely because both gestures curl the middle three fingers. Three is mistaken for open hand in 6.0% of windows. The fixed split scores lower because it includes the three hardest trials (7, 10, and 13).
 
 ## How it works
 
@@ -59,22 +55,23 @@ Rest, open hand, and chaka are identified almost perfectly (100%, 99.5%, and 98.
 | Part | Purpose |
 |---|---|
 | Teensy 4.1 | Sampling and inference |
-| MyoWare 2.0 Muscle Sensor x2 | Signal acquisition (RAW envelope used) |
+| MyoWare 2.0 Muscle Sensor x2 | Signal acquisition (RAW output used) |
 | MyoWare 2.0 Cable Shield x2 | Signal acquisition (connect sensor to EMG pads) |
 | MyoWare 2.0 Power Shield x2 | Power EMG sensors |
 | Electrode Pad Sensor Cable 3 Connector x2 | Connect sensor to reference and bipolar EMG pads |
 | Adafruit AirLift – ESP32 WiFi Co-Processor Breakout Board | WiFi access point |
+| USB power bank (5 V, 10,000 mAh) | Powers the Teensy and WiFi module |
 | ESP32-C3 | Servo hand (in progress) |
-| MG90S 9G Micro Servo Motor x5 | Servo hand movement (in-progress) |
+| MG90S 9G Micro Servo Motor x5 | Servo hand movement (in progress) |
 
 | Teensy pin | Connection |
 |---|---|
 | A0 (14) | EMG channel 1, posterior forearm |
 | A1 (15) | EMG channel 2, anterior forearm |
 | 10 / 9 / 8 | WiFi module CS / BUSY / RESET |
-| TODO | WiFi module SPI and power |
+| 11 / 12 / 13 / 5V | WiFi module MOSI / MISO / SCK / Vin |
 
-![Electrode placement](docs/images/electrodes.jpg)
+![Electrode placement](docs/media/electrodes.jpg)
 <!-- TODO: add electrode placement photo -->
 
 > **Safety:** Run from battery power while wearing the electrodes. Do not connect the circuit to anything plugged into the wall.
@@ -92,7 +89,7 @@ pip install -r requirements.txt
 Create `firmware/include/secrets.h` with a password of at least 8 characters:
 
 ```cpp
-#define AP_PASSWORD "[your-password]"
+#define AP_PASSWORD "your-password"
 ```
 
 ## Usage
@@ -158,8 +155,8 @@ results/                Current evaluation results
 - Accuracy is measured offline, not during live use
 - Offline normalization uses all of a held-out trial's rest data, so scores may be slightly optimistic
 - End-to-end latency has not been measured
-- Real time prediciton jitter still occurs when moving between gestures, and hand gestures and ambiguous given the set of known gestures
-- A larger set of 8 hand gestures was initially evaluated, including index point, peace sign, and rock on gestures. The subset of 5 chosen gestures in this project were selected as they were identifiable with reasonable accuracy by the pipeline.
+- Predictions still jitter when moving between gestures, because the hand briefly matches none of the trained gestures. Averaging over multiple windows reduces this but doesn't eliminate it.
+- A larger set of 8 gestures was initially evaluated, including index point, peace sign, and rock on gestures. The 5 used here were selected because they were identifiable with reasonable accuracy by the pipeline.
 
 ## Next steps
 
@@ -184,4 +181,8 @@ results/                Current evaluation results
 
 [4] F. Qiu, X. Liu, and X. Ye, “Influence of Electrode Placement on the Recognition of Different Gesture Categories Using High-Density sEMG,” Frontiers in Neuroscience, vol. 19, Dec. 2025, doi: 10.3389/fnins.2025.1750792.
 
-[5] X. Li, Y. Wang, and J. Yang, “Design and Implementation of Cascade IIR Notch Filters for Narrow-Band Interferences Suppression,” Journal of Electronic Measurement AND Instrument, vol. 27, no. 6, pp. 492–497, Feb. 2013, doi: 10.3724/sp.j.1187.2013.00492.
+[5] X. Li, Y. Wang, and J. Yang, “Design and Implementation of Cascade IIR Notch Filters for Narrow-Band Interferences Suppression,” Journal of Electronic Measurement and Instrument, vol. 27, no. 6, pp. 492–497, Feb. 2013, doi: 10.3724/sp.j.1187.2013.00492.
+
+## License
+
+Released under the [MIT License](LICENSE).
