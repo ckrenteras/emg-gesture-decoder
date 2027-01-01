@@ -39,7 +39,7 @@ WAMP_THRESHOLD = 0.003
 # note, sessions [1-23] were 1 session, 24-33 a second session
 # significant variation from session to session
 TRIALS = range(1, 33)
-CLASSES = [0, 1, 3, 6] # rest, open_hand, pinch, chaka, easy to distinguish
+CLASSES = [0, 1, 3, 6] # rest, open_hand, pinch, shaka, easy to distinguish
 BITS = 10
 VREF = 3.7
 
@@ -51,7 +51,7 @@ CLASS_MAPPING = {
     0: "rest",
     1: "open_hand",
     3: "pinch",
-    6: "chaka"
+    6: "shaka"
 }
 
 # ====== training consts ===========
@@ -353,7 +353,7 @@ def evaluate_lda_recalibrated(model, df, feature_cols=FEATURE_COLS,
 # In[30]:
 def main():
     # test trials must have all 4 classes present from the 17-23 range
-    # (open_hand isn't in 1-8, pinch/chaka 9-16, chaka missing trial 18)
+    # (open_hand isn't in 1-8, pinch/shaka 9-16, shaka missing trial 18)
     train_trials = [t for t in TRIALS if t not in TEST_TRIALS]
     train_feature, test_feature = get_train_test_df( data_path=DATA_PATH,
                                                         train_trials=train_trials,

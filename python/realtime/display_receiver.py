@@ -15,7 +15,7 @@ GESTURE_DISPLAY_MAPPING = {
     "open_hand": "Open hand",
     "fist": "Fist",
     "three": "Three",
-    "chaka": "Chaka",
+    "shaka": "Shaka",
 }
 
 last_packet_time = None

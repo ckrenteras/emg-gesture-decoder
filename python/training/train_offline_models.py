@@ -23,7 +23,7 @@ WAMP_THRESHOLD = 0.003
 
 # ====== dataset consts =======
 TRIALS = range(1, 16)
-CLASSES = [0, 1, 2, 5, 6] # rest, open_hand, fist, three, chaka
+CLASSES = [0, 1, 2, 5, 6] # rest, open_hand, fist, three, shaka
 BITS = 10
 VREF = 3.7
 
@@ -40,7 +40,7 @@ CLASS_MAPPING = {
     1: "open_hand",
     2: "fist",
     5: "three",
-    6: "chaka"
+    6: "shaka"
 }
 
 # ====== training consts ===========

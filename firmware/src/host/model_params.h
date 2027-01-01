@@ -10,7 +10,7 @@ constexpr int MODEL_REST_INDEX = 0;
 // ch1_RMS, ch1_waveform_len, ch1_MAV, ch1_max_abs, ch1_min_abs, ch1_std, ch1_zero_crossings, ch1_mean_freq, ch1_median_freq, ch1_ssc, ch2_RMS, ch2_waveform_len, ch2_MAV, ch2_max_abs, ch2_min_abs, ch2_std, ch2_zero_crossings, ch2_mean_freq, ch2_median_freq, ch2_ssc
 
 constexpr int MODEL_CLASS_IDS[MODEL_NUM_CLASSES] = {0, 1, 2, 5, 6};
-constexpr const char* MODEL_CLASS_NAMES[MODEL_NUM_CLASSES] = {"rest", "open_hand", "fist", "three", "chaka"};
+constexpr const char* MODEL_CLASS_NAMES[MODEL_NUM_CLASSES] = {"rest", "open_hand", "fist", "three", "shaka"};
 constexpr double MODEL_PRIORS[MODEL_NUM_CLASSES] = {0.19858657243816255, 0.20011778563015312, 0.20200235571260305, 0.20082449941107186, 0.19846878680800942};
 
 // pinv(shared covariance), row-major

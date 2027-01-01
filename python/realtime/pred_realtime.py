@@ -42,7 +42,7 @@ GESTURE_DISPLAY_MAPPING = {
     "open_hand": "Open hand",
     "rest": "Rest",
     "pinch": "Pinch",
-    "chaka": "Chaka"
+    "shaka": "Shaka"
 }
 
 # to avoid transient at each step filter

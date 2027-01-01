@@ -30,7 +30,7 @@ static handPosition REST_POS = {.thumb = 10, .index = 10, .middle = 10, .ring = 
 static handPosition OPEN_HAND_POS = {.thumb = 0, .index = 0, .middle = 0, .ring = 0, .pinkie = 0};
 static handPosition FIST_POS = {.thumb = 180, .index = 180, .middle = 180, .ring =180, .pinkie = 180};
 static handPosition THREE_POS = {.thumb = 180, .index = 0, .middle = 0, .ring =0, .pinkie = 180};
-static handPosition CHAKA_POS = {.thumb = 0, .index = 180, .middle = 180, .ring = 180, .pinkie = 0};
+static handPosition SHAKA_POS = {.thumb = 0, .index = 180, .middle = 180, .ring = 180, .pinkie = 0};
 
 
 enum gesture : uint8_t {
@@ -38,7 +38,7 @@ enum gesture : uint8_t {
     OPEN_HAND = 1,
     FIST = 2,
     THREE = 5,
-    CHAKA = 6, // for consistency give same enum as class ids
+    SHAKA = 6, // for consistency give same enum as class ids
 };
 
 void make_gesture(gesture g, Digits &hand);

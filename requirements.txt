@@ -1,1 +1,7 @@
 pyserial
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+notebook

@@ -20,7 +20,7 @@ from train_offline_models import (
     adc_to_volts, filter_emg, LOW_PASS_FREQ, HIGH_PASS_FREQ, SAMPLE_RATE,
 )
 
-# rest, open_hand, pinch, chaka (must use the same ids as CLASS_MAPPING)
+# rest, open_hand, pinch, shaka (must use the same ids as CLASS_MAPPING)
 CLASS_COLORS = {0: "#dddddd", 1: "#a6cee3", 3: "#b2df8a", 6: "#fb9a99"}
 
 

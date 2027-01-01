@@ -12,7 +12,7 @@ GESTURE_TRIALS = {
     'index': range(1, 16),
     'peace': range(1, 16),
     'three': range(1, 16),
-    'chaka': range(1, 16),
+    'shaka': range(1, 16),
 }
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA_DIR_PATH = os.path.join(PROJECT_ROOT, 'data', 'my_data', 'subject_one', 'individual_files')
@@ -49,12 +49,3 @@ print(combined_df['gesture'].value_counts())
 total_rows = len(combined_df)
 trial_counts_dict = combined_df["trial"].value_counts().to_dict()
 print(trial_counts_dict)
-test_trials = [32, 30, 19, 18, 20, 23, 29]
-num_test_rows = sum(trial_counts_dict[t] for t in test_trials)
-print(num_test_rows)
-print(num_test_rows / total_rows)
-
-import numpy as np
-print(np.load('../results/my_data/log_reg_test_confusion_matrix_0136.npy'))
-print(np.load('../results/my_data/rf_test_confusion_matrix_0136.npy'))
-

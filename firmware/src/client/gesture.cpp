@@ -18,7 +18,7 @@ void make_gesture(gesture g, Digits &hand) {
         case OPEN_HAND: move_to(OPEN_HAND_POS, hand); break;
         case FIST: move_to(FIST_POS, hand); break;
         case THREE: move_to(THREE_POS, hand); break;
-        case CHAKA: move_to(CHAKA_POS, hand); break;
+        case SHAKA: move_to(SHAKA_POS, hand); break;
         default: break; // unknown ID: dont move
     }
 }
